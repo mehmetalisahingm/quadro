@@ -8,12 +8,14 @@ on:
     paths:
       - "apps/mobile/**"
       - "packages/words-engine/**"
+      - "packages/words-dictionary/**"
       - ".github/workflows/mobile.yml"
   pull_request:
     branches: [main]
     paths:
       - "apps/mobile/**"
       - "packages/words-engine/**"
+      - "packages/words-dictionary/**"
       - ".github/workflows/mobile.yml"
 
 permissions:
@@ -50,6 +52,37 @@ jobs:
       - name: Tip denetimi
         run: npm run typecheck
 
+      - name: Birim testleri
+        run: npm test
+
+  dictionary:
+    name: Sözlük derleyicisi (typecheck + test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/words-dictionary
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node kurulumu
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: packages/words-dictionary/package-lock.json
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Tip denetimi
+        run: npm run typecheck
+
+      # Testler, repodaki test sözlüğü dosyasının (apps/mobile/assets/dictionary) derleyici
+      # çıktısıyla birebir aynı olduğunu da denetler.
       - name: Birim testleri
         run: npm test
 

@@ -20,7 +20,7 @@ import {
   type Records,
   type Settings,
 } from "../persistence/persistence";
-import { DEV_DICTIONARY } from "./devDictionary";
+import { GAME_DICTIONARY } from "./dictionary";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
 
@@ -94,7 +94,7 @@ export function useWordsGame() {
   const tryPlace = useCallback(
     (slot: number, row: number, col: number): MoveResult | null => {
       if (!canPlace(state, slot, row, col)) return null;
-      const outcome = applyMove(state, { slot, row, col }, DEV_DICTIONARY);
+      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY);
       if (!outcome.ok) return null;
       // Silinen harfleri animasyon için yerleştirme sonrası (silme öncesi) tahtadan topla.
       const piece = state.tray[slot];
