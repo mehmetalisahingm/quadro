@@ -1,5 +1,5 @@
 import type { EngineConfig } from "./config";
-import { applyMove, createGame, ENGINE_VERSION, type GameState, type Move } from "./game";
+import { applyMove, createGame, ENGINE_VERSION, rescue, type GameState, type Move } from "./game";
 import { naivePieceSource, SHAPES, type PieceSource, type ShapeId } from "./pieces";
 import type { Dictionary } from "./words";
 
@@ -11,18 +11,28 @@ export type ReplayLog = {
   readonly version: string;
   readonly seed: number;
   readonly config: EngineConfig;
-  readonly moves: readonly Move[];
+  /** Hamleler ve (varsa) kurtarma, oynandığı sırayla. */
+  readonly moves: readonly ReplayAction[];
 };
+
+/** Replay adımı: bir hamle ya da kurtarma (#215). */
+export type ReplayAction = Move | { readonly rescue: true };
 
 export type ReplayOutcome =
   | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move"; readonly moveIndex?: number };
+  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move" | "illegal-rescue"; readonly moveIndex?: number };
 
 export function replay(log: ReplayLog, dictionary: Dictionary, source: PieceSource = naivePieceSource): ReplayOutcome {
   if (log.version !== ENGINE_VERSION) return { ok: false, reason: "version-mismatch" };
   let state = createGame({ seed: log.seed, config: log.config, source });
-  for (const [index, move] of log.moves.entries()) {
-    const outcome = applyMove(state, move, dictionary, source);
+  for (const [index, action] of log.moves.entries()) {
+    if ("rescue" in action) {
+      const rescued = rescue(state);
+      if (!rescued.ok) return { ok: false, reason: "illegal-rescue", moveIndex: index };
+      state = rescued.state;
+      continue;
+    }
+    const outcome = applyMove(state, action, dictionary, source);
     if (!outcome.ok) return { ok: false, reason: "illegal-move", moveIndex: index };
     state = outcome.state;
   }
@@ -80,6 +90,8 @@ export function parseState(raw: string): GameState | null {
   for (const field of ["seed", "rng", "nextPieceId", "score", "moveCount", "wordCount"] as const) {
     if (!isInt(s[field]) || (s[field] as number) < 0) return null;
   }
-  if (typeof s.over !== "boolean") return null;
+  if (typeof s.over !== "boolean" || typeof s.rescueUsed !== "boolean" || typeof s.assisted !== "boolean") return null;
+  // Kurtarma kullanılmadan destekli skor olamaz.
+  if (s.assisted && !s.rescueUsed) return null;
   return value as GameState;
 }

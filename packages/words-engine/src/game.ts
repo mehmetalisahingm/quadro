@@ -4,7 +4,7 @@ import { naivePieceSource, type Piece, type PieceSource } from "./pieces";
 import { clearedCells, findWords, scoreWords, type Dictionary, type FoundWord } from "./words";
 
 /** Motorun sürümü: snapshot ve replay kayıtları bu değeri taşır. Kural değişince artar. */
-export const ENGINE_VERSION = "0.1.0";
+export const ENGINE_VERSION = "0.2.0";
 
 /** Tüm oyun durumu. Düz veri: JSON'a yazılabilir, snapshot'ın kendisidir. */
 export type GameState = {
@@ -21,6 +21,10 @@ export type GameState = {
   readonly moveCount: number;
   readonly wordCount: number;
   readonly over: boolean;
+  /** Oyun başına tek kurtarma hakkı kullanıldı mı (#215). */
+  readonly rescueUsed: boolean;
+  /** Skor kurtarma yardımıyla mı alındı: destekli skor ayrı rekora yazılır (#202). */
+  readonly assisted: boolean;
 };
 
 export type Move = { readonly slot: number; readonly row: number; readonly col: number };
@@ -75,6 +79,8 @@ export function createGame({ seed, config: overrides, source = naivePieceSource 
     moveCount: 0,
     wordCount: 0,
     over: false,
+    rescueUsed: false,
+    assisted: false,
   };
   return { ...state, over: !hasAnyLegalPlacement(state) };
 }
@@ -164,4 +170,51 @@ export function applyMove(
   };
   const over = !hasAnyLegalPlacement(next);
   return { ok: true, state: { ...next, over }, result: { placed, words, cleared, points, over } };
+}
+
+export type RescueOutcome =
+  | { readonly ok: true; readonly state: GameState; readonly cleared: readonly Position[]; readonly slot: number; readonly at: Position }
+  | { readonly ok: false; readonly reason: "not-over" | "already-used" };
+
+/**
+ * Kurtarma (#215): oyun bittiğinde, tepsideki bir parçanın sığması için silinmesi gereken
+ * **en az** dolu hücreyi siler. Puan vermez, oyun başına bir kez kullanılır, skoru "destekli"
+ * işaretler. Sonrasında en az bir yasal hamle kesin vardır (seçilen yer).
+ *
+ * Belirlenimci seçim: en az silinecek hücre; eşitlikte yuva, sonra satır, sonra sütun küçük olan.
+ * Böylece aynı durum her cihazda ve sunucu replay'inde aynı hücreleri siler.
+ *
+ * Kurtarmayı kimin, hangi koşulla verdiği (doğrulanmış reklam ödülü ya da Premium) motorun
+ * işi değildir; uygulama yalnız hak doğrulandıktan sonra çağırır (#209, #219).
+ */
+export function rescue(state: GameState): RescueOutcome {
+  if (!state.over) return { ok: false, reason: "not-over" };
+  if (state.rescueUsed) return { ok: false, reason: "already-used" };
+  const size = state.config.boardSize;
+
+  let best: { cost: number; slot: number; row: number; col: number; cells: Position[] } | null = null;
+  state.tray.forEach((piece, slot) => {
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const cells = cellsOf(piece, row, col);
+        if (cells.some((p) => p.row >= size || p.col >= size)) continue;
+        const occupied = cells.filter((p) => state.board[p.row]?.[p.col] !== null);
+        if (!best || occupied.length < best.cost) best = { cost: occupied.length, slot, row, col, cells: occupied };
+      }
+    }
+  });
+  // Tepside en az bir parça vardır ve her parça boş tahtaya sığar; yine de savunmacı davran.
+  if (!best) return { ok: false, reason: "not-over" };
+  const chosen: { cost: number; slot: number; row: number; col: number; cells: Position[] } = best;
+
+  const board = state.board.map((row) => [...row]);
+  for (const p of chosen.cells) board[p.row]![p.col] = null;
+  const next: GameState = { ...state, board, rescueUsed: true, assisted: true, over: false };
+  return {
+    ok: true,
+    state: { ...next, over: !hasAnyLegalPlacement(next) },
+    cleared: [...chosen.cells].sort((a, b) => a.row - b.row || a.col - b.col),
+    slot: chosen.slot,
+    at: { row: chosen.row, col: chosen.col },
+  };
 }
