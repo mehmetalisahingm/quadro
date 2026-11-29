@@ -14,6 +14,8 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",
+    // Ana klasörün içindeki yerel git worktree klasörleri (her biri kendi dalını kendi kurallarıyla denetler).
+    ".worktrees/**",
     // Mobil uygulama ve ortak motorun kendi lint/typecheck adımları var (mobile.yml).
     "apps/**",
     "packages/**",
