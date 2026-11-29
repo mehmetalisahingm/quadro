@@ -53,3 +53,24 @@ npx tsx src/cli.ts --source zemberek --input local/master-dictionary.dict \
 ```
 
 Rapor (`--report`) her red sebebinin sayısını ve örneklerini verir.
+
+## Simülasyon (#206)
+
+Üretici dengesini ölçmek için motorun botlarıyla binlerce oyun oynatır; işi çekirdeklere dağıtır.
+
+```bash
+npm run simulate -- --dictionary local/zemberek.tr.json --seeds 10000 \
+  --policies random,greedy,builder --sources naive,frequency --out local/sim.json
+```
+
+- **Botlar** (`@quadro/words-engine`, `src/sim/policies.ts`):
+  - `random`: yasal hamlelerden rastgele biri; dikkatsiz oyuncunun alt sınırı.
+  - `greedy` ("makul oyuncu"): en çok puan; eşitlikte tahtada en çok yer bırakan hamle.
+  - `builder`: puanın yanında sözlükte bir kelimenin başı olan diziler kurmayı ödüllendirir
+    (trie önek araması).
+- **Parça kaynakları:** `naive` (şekil eşit, harfler motordaki yaklaşık Türkçe tablo) ve
+  `frequency` (harfler sözlük dosyasının `letterFrequency` alanından, yani gerçek harf ekonomisi).
+- **Çıktı:** ilk N hamlede (varsayılan 20) doğal oyun sonu oranı (makul bot için hedef < %1),
+  hamle ve skor dağılımı, oyun başına kelime, süre. Kurtarma kullanılmaz.
+- Botların rastgeleliği oyunun tohumundan türetilir; aynı komut aynı sonucu verir.
+- Lisansı doğrulanmamış sözlükle yapılan ölçümlerin çıktısı `local/` altında kalır.

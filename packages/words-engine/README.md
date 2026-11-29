@@ -74,3 +74,13 @@ npm test
 - `loadDictionaryAsset(json)`: derlenmiş sözlük dosyasını doğrular (biçim, yerel ayar, FNV özeti,
   kelime sayısı, normalizasyon, uzunluk, sıra) ve trie'ye çevirir; bozuk dosyada sebep döner.
 - Dosyayı üreten derleyici: `packages/words-dictionary`.
+
+## Simülasyon (#206)
+
+- `POLICIES` (`random`, `greedy`, `builder`), `evaluateMove`, `legalMoves`: üretici dengesini
+  ölçmek için botlar; oyunda kullanılmaz.
+- `playGame({ seed, policy, dictionary, source })` ve `summarize(records, earlyMoves)`: oyun
+  sonu dağılımı, ilk N hamlede bitiş oranı, skor ve kelime istatistikleri.
+- `createWeightedSource(letterWeights, shapeWeights?)`: harfleri verilen ağırlıklarla (ör. sözlüğün
+  harf sıklığı) seçen belirlenimci parça kaynağı.
+- Çok çekirdekli komut satırı aracı: `packages/words-dictionary` → `npm run simulate`.
