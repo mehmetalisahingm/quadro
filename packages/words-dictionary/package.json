@@ -1,0 +1,25 @@
+{
+  "name": "@quadro/words-dictionary",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Quadro Words sözlük derleyicisi: kaynak listeleri doğrulanmış, belirlenimci sözlük dosyasına çevirir.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:test-dictionary": "tsx src/cli.ts --source plain --input data/test-words.tr.txt --name \"Quadro test sözlüğü\" --license \"Quadro projesinin kendi listesi (yalnız test)\" --out ../../apps/mobile/assets/dictionary/test.tr.json",
+    "compile": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@quadro/words-engine": "file:../words-engine"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "tsx": "4.23.15"
+  }
+}

@@ -1,11 +1,6 @@
-import type { Dictionary } from "@quadro/words-engine";
-
-/**
- * GEÇİCİ geliştirme sözlüğü. Yalnız oyun ekranını (#207) denemek için elle yazılmış, yaygın
- * Türkçe kelimeler. Lisanslı ve doğrulanmış sözlük #204'te gelir ve bu dosyanın yerini alır;
- * bu liste yayına çıkmaz.
- */
-const WORDS = `
+# Quadro test sözlüğü: projenin kendi elle yazdığı yaygın kelimeler.
+# Yalnız geliştirme ve iç test içindir; lisanslı sözlük (#204) gelince yerini o alır.
+# Lisans: Quadro projesine aittir, üçüncü taraf kaynaktan alınmamıştır.
 ELMA ARMUT KİRAZ İNCİR KAVUN KARPUZ LİMON ÇİLEK KAYISI ERİK AYVA ÜZÜM VİŞNE
 KALE KALEM KİTAP DEFTER SİLGİ MASA KAPI PENCERE DUVAR HALI LAMBA SAAT AYNA TABAK BARDAK
 ÇATAL KAŞIK BIÇAK TENCERE TEPSİ DOLAP YATAK YORGAN PERDE TAVAN ZEMİN KİLİT ANAHTAR
@@ -26,9 +21,3 @@ BAYRAK BEDEN BELGE BÖLGE BURUN CAMİ CEKET CEVAP ÇARŞI DENGE DERİN DÜNYA EK
 ELBİSE ESNAF FENER FİDAN GARAJ GAZETE GÖMLEK HABER HASTA HEDEF HESAP İLAÇ KAFES
 KANAT KAZAN KEMER KILIÇ KOLAY KONAK KURAL MAKAS MODA NAKİT ORTAK PARA PARK
 SARAY SEPET SERİN SIRA TERAZİ TOKA UZMAN ZAMAN KALAN ARAMA KARAR KİRA ALEM
-`;
-
-const SET = new Set(WORDS.split(/\s+/).filter((word) => word.length > 0));
-
-export const DEV_DICTIONARY: Dictionary = { has: (word) => SET.has(word) };
-export const DEV_DICTIONARY_SIZE = SET.size;

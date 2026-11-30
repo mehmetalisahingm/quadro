@@ -132,6 +132,7 @@
 # Quadro Words mobil (#202): ortak motor Utku'da; uygulama ve arayüz ortak.
 # ---------------------------------------------------------------------------
 /packages/words-engine/         @Utkuuzun14
+/packages/words-dictionary/     @Utkuuzun14
 /apps/mobile/                   @Utkuuzun14 @mehmetalisahingm
 
 # ---------------------------------------------------------------------------

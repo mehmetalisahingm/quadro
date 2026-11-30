@@ -12,3 +12,5 @@ export { parseState, replay, serializeState } from "./replay";
 export type { ReplayLog, ReplayOutcome } from "./replay";
 export { clearedCells, findWords, scoreWords } from "./words";
 export type { Dictionary, FoundWord } from "./words";
+export { createTrieDictionary, loadDictionaryAsset, normalizeWord, TURKISH_ALPHABET } from "./dictionary";
+export type { AssetCheck, DictionaryAsset, PrefixDictionary } from "./dictionary";

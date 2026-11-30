@@ -32,3 +32,6 @@ apps/mobile/ios/
 credentials.json
 google-services.json
 *service-account*.json
+
+# Lisansı doğrulanmamış sözlük kaynakları ve çıktıları yalnız yerelde (#204)
+packages/words-dictionary/local/

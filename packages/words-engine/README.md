@@ -64,3 +64,13 @@ npm test
 - `invariants.test.ts`: 1200 tohumla rastgele bot oyunları. Her hamlede hücre muhasebesi, kelime
   geçerliliği, puan, tepsi ve oyun sonu kuralı denetlenir; her oyun replay ve kayıt geri yüklemesiyle
   birebir yeniden üretilir.
+
+## Sözlük (#204)
+
+- `normalizeWord(raw)`: NFC, Türkçe büyük harf (i→İ, ı→I, "İ".toLowerCase()'in fazladan U+0307'si
+  atılır), şapkalı ünlüler düz (Â→A, Î→İ, Û→U); Türk alfabesi dışında karakter varsa `null`.
+  `Intl`'e bağlı değildir.
+- `createTrieDictionary(words)`: `has(word)` ve `hasPrefix(prefix)` (#206 üreticisi için).
+- `loadDictionaryAsset(json)`: derlenmiş sözlük dosyasını doğrular (biçim, yerel ayar, FNV özeti,
+  kelime sayısı, normalizasyon, uzunluk, sıra) ve trie'ye çevirir; bozuk dosyada sebep döner.
+- Dosyayı üreten derleyici: `packages/words-dictionary`.
