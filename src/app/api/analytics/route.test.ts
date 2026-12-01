@@ -18,6 +18,11 @@ afterEach(() => {
 });
 
 describe("POST /api/analytics", () => {
+  it("rejects invalid special mode and score payloads", async () => {
+    const event = { id: "evt-1", name: "game_finish", at: new Date().toISOString(), properties: { puzzleId: "p", revision: 1, dayKey: "2026-11-06", status: "won", attemptCount: 4, mistakesUsed: 0, activeSeconds: 0, mode: "invalid", score: 500 } };
+    expect((await POST(request({ visitorId: VALID_VISITOR, event }))).status).toBe(400);
+    expect((await POST(request({ visitorId: VALID_VISITOR, event: { ...event, properties: { ...event.properties, mode: "bomb", score: -1 } } }))).status).toBe(400);
+  });
   it.each([null, [], "text", 1])("rejects non-object JSON without throwing: %j", async value => {
     expect((await POST(request(value))).status).toBe(400);
   });
@@ -122,5 +127,35 @@ describe("anonymous progress analytics privacy checks", () => {
       },
     }));
     expect(response.status).toBe(204);
+  });
+});
+
+describe("campaign source privacy", () => {
+  it("accepts safe UTM labels in retention events without a configured database", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+    const response = await POST(request({
+      visitorId: VALID_VISITOR,
+      event: {
+        id: "evt-utm-1", name: "retention_visit", at: new Date().toISOString(),
+        properties: {
+          cohortDay: "2026-11-10", activeDay: "2026-11-10",
+          dayOffset: 0, milestone: "D0", utmSource: "player_share",
+          utmMedium: "referral", utmCampaign: "result_card",
+        },
+      },
+    }));
+    expect(response.status).toBe(204);
+  });
+
+  it("rejects UTM values that might leak private information", async () => {
+    const response = await POST(request({
+      visitorId: VALID_VISITOR,
+      event: {
+        id: "evt-utm-2", name: "retention_visit", at: new Date().toISOString(),
+        properties: { utmSource: "person@example.com" },
+      },
+    }));
+    expect(response.status).toBe(400);
   });
 });
