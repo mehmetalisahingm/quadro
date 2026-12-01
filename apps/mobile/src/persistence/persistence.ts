@@ -1,5 +1,6 @@
 import { parseState, serializeState, type GameState } from "@quadro/words-engine";
 
+import { LOCALE_PREFERENCES, type LocalePreference } from "../i18n";
 import type { KeyValueStore } from "./keyValue";
 
 /**
@@ -30,14 +31,20 @@ export type Records = {
   readonly longestWord: number;
 };
 
-export type Settings = { readonly version: 1; readonly haptics: boolean; readonly tutorialSeen: boolean };
+export type Settings = {
+  readonly version: 1;
+  readonly haptics: boolean;
+  readonly tutorialSeen: boolean;
+  /** Arayüz dili tercihi (#216). Eski kayıtlarda yoksa "system". */
+  readonly locale: LocalePreference;
+};
 
 /** Süren oyunun motor dışı bilgileri: paylaşım ve rekor ayrımı için. */
 export type GameMeta = { readonly longestWord: number; readonly assisted: boolean };
 export const EMPTY_META: GameMeta = { longestWord: 0, assisted: false };
 
 export const EMPTY_RECORDS: Records = { version: 1, best: 0, bestAssisted: 0, games: 0, words: 0, longestWord: 0 };
-export const DEFAULT_SETTINGS: Settings = { version: 1, haptics: true, tutorialSeen: false };
+export const DEFAULT_SETTINGS: Settings = { version: 1, haptics: true, tutorialSeen: false, locale: "system" };
 
 export type LoadResult =
   | { readonly state: GameState; readonly meta: GameMeta; readonly source: "main" | "backup" }
@@ -153,7 +160,9 @@ export function createPersistence(store: KeyValueStore) {
   function loadSettings(): Settings {
     const s = parseJson(safeGet(KEYS.settings));
     if (!s || s.version !== 1 || typeof s.haptics !== "boolean" || typeof s.tutorialSeen !== "boolean") return DEFAULT_SETTINGS;
-    return s as unknown as Settings;
+    // Dil alanı sonradan eklendi: yoksa ya da tanınmıyorsa cihaz dili.
+    const locale = LOCALE_PREFERENCES.includes(s.locale as LocalePreference) ? (s.locale as LocalePreference) : "system";
+    return { version: 1, haptics: s.haptics, tutorialSeen: s.tutorialSeen, locale };
   }
 
   function saveSettings(settings: Settings) {
@@ -169,9 +178,3 @@ export function createPersistence(store: KeyValueStore) {
 }
 
 export type Persistence = ReturnType<typeof createPersistence>;
-
-/** Spoilersız paylaşım metni: kelimelerin kendisi değil, yalnız sayılar. */
-export function shareText(score: number, words: number, longestWord: number): string {
-  const longest = longestWord > 0 ? ` · en uzun kelime ${longestWord} harf` : "";
-  return `Quadro Words · ${score} puan · ${words} kelime${longest}\nplayquadro.com.tr`;
-}
