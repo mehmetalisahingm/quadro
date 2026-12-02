@@ -15,13 +15,13 @@ export function ArcadeShell({ children, active = "home" }: { children: ReactNode
     <div className={styles.inner}>
       <div className={styles.topline}><Link href="/" className={styles.miniBrand} aria-label="Quadro ana sayfa">Q<span>✦</span></Link><div><strong>QUADRO</strong><small>BAĞLANTILARI KEŞFET</small></div></div>
       {children}
-      <footer className={styles.siteInfo} aria-label="Quadro site bilgileri">
+      <nav className={styles.siteInfo} aria-label="Site bilgileri">
         <Link href="/nasil-oynanir">Oyun rehberi</Link>
         <Link href="/kelime-bulmacasi-ipuclari">Çözüm stratejileri</Link>
         <Link href="/hakkimizda">Hakkımızda</Link>
         <Link href="/gizlilik-politikasi">Gizlilik ve çerezler</Link>
         <Link href="/iletisim">İletişim</Link>
-      </footer>
+      </nav>
       <nav className={styles.navigation} aria-label="Ana gezinme">
         {links.map((link) => <Link key={link.id} href={link.href} className={styles.navItem} aria-current={active === link.id ? "page" : undefined}><span aria-hidden="true">{link.icon}</span><strong>{link.label}</strong></Link>)}
       </nav>
