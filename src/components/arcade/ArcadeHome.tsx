@@ -17,8 +17,8 @@ import { NavigationPending } from "./NavigationPending";
 import styles from "./ArcadeHome.module.css";
 
 const modes = [
-  { id: "risk", title: "Risk", symbol: "🎲", detail: "Puanını ortaya koy.", href: "/play?mode=risk" },
-  { id: "ladder", title: "Çarpan Merdiveni", symbol: "📈", detail: "Devam et, kazancını katla.", href: "/play?mode=ladder" },
+  { id: "risk", title: "Risk", symbol: "🎲", detail: "Tahminine göre skorunu artır.", href: "/play?mode=risk" },
+  { id: "ladder", title: "Çarpan Merdiveni", symbol: "📈", detail: "Doğru gruplarla skorunu katla.", href: "/play?mode=ladder" },
   { id: "bomb", title: "Bomba Kart", symbol: "💣", detail: "Bombayı doğru yerde kullan.", href: "/play?mode=bomb" },
 ] as const;
 
@@ -75,7 +75,6 @@ export function ArcadeHome({ state, puzzleNumber, dateLabel, progressLabel, next
       </div>
       <Link href="/nasil-oynanir">Kuralları ve ipuçlarını keşfet <span aria-hidden="true">→</span></Link>
     </section>
-    <nav className={styles.more} aria-label="Site bilgileri"><Link href="/hakkimizda">Hakkımızda</Link><Link href="/gizlilik-politikasi">Gizlilik ve çerezler</Link><Link href="/iletisim">İletişim</Link></nav>
   </ArcadeShell>;
 }
 
