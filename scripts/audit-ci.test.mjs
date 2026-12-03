@@ -1,61 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  assertProductionClean, assertScopedDevelopmentAudit, ADVISORY_URL, EXPIRES_ON_UTC, DEV_ONLY_CHAIN
-} from "./audit-ci.mjs";
+import { assertProductionClean, assertFullAuditClean } from "./audit-ci.mjs";
 
-const makeReport = () => ({
-  metadata: { vulnerabilities: { total: 5 } },
-  vulnerabilities: Object.fromEntries(Object.entries(DEV_ONLY_CHAIN).map(([name, via]) => [
-    name, {
-      severity: "high",
-      via: [via === null ? { name: "braces", url: ADVISORY_URL, severity: "high" } : via],
-      nodes: ["node_modules/" + name]
-    }
-  ]))
-});
-const makeLock = () => ({
-  packages: {
-    "": { name: "quadro" },
-    ...Object.fromEntries(Object.keys(DEV_ONLY_CHAIN).map(name => [
-      "node_modules/" + name, { version: name === "braces" ? "3.0.3" : "1.0.0", dev: true }
-    ]))
-  }
+const report = (vulnerabilities = {}) => ({
+  metadata: { vulnerabilities: { total: Object.keys(vulnerabilities).length } },
+  vulnerabilities
 });
 
-test("production audit rejects security findings", () => {
-  assert.doesNotThrow(() => assertProductionClean({ metadata: { vulnerabilities: { total: 0 } }, vulnerabilities: {} }));
-  assert.throws(() => assertProductionClean({ metadata: { vulnerabilities: { total: 1 } }, vulnerabilities: { sharp: {} } }));
+test("production and full audits accept zero findings", () => {
+  assert.doesNotThrow(() => assertProductionClean(report()));
+  assert.doesNotThrow(() => assertFullAuditClean(report()));
 });
 
-test("only the exact unpatched dev-only braces chain is temporarily allowed", () => {
-  const result = assertScopedDevelopmentAudit(makeReport(), makeLock(), new Date("2026-10-12T12:00:00Z"));
-  assert.equal(result.exceptional.length, 5);
+test("production findings block CI", () => {
+  assert.throws(() => assertProductionClean(report({ sharp: {} })), /sharp/);
 });
 
-test("a different advisory is not silenced", () => {
-  const report = makeReport();
-  report.vulnerabilities.braces.via[0].url = "https://github.com/advisories/GHSA-other";
-  assert.throws(() => assertScopedDevelopmentAudit(report, makeLock(), new Date("2026-10-12T12:00:00Z")));
+test("full audit blocks new advisories and reports suggested fix", () => {
+  assert.throws(() => assertFullAuditClean(report({
+    example: { severity: "critical", via: [{ title: "Example advisory", url: "https://github.com/advisories/example", range: "<2.0.0" }], fixAvailable: { name: "example", version: "2.0.0" } }
+  })), /example \(critical\).*suggested fix: example@2\.0\.0/);
 });
 
-test("new development advisories fail CI", () => {
-  const report = makeReport();
-  report.vulnerabilities.sharp = { severity: "high", via: ["next"], nodes: ["node_modules/sharp"] };
-  assert.throws(() => assertScopedDevelopmentAudit(report, makeLock(), new Date("2026-10-12T12:00:00Z")));
+test("formerly waived braces findings also block CI", () => {
+  assert.throws(() => assertFullAuditClean(report({ braces: { severity: "high", via: [{ url: "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm" }] } })), /braces \(high\)/);
 });
 
-test("non-development-only copies of braces fail CI", () => {
-  const lock = makeLock();
-  lock.packages["node_modules/braces"].dev = false;
-  assert.throws(() => assertScopedDevelopmentAudit(makeReport(), lock, new Date("2026-10-12T12:00:00Z")));
+test("transitive findings are reported and rejected", () => {
+  assert.throws(() => assertFullAuditClean(report({ parent: { severity: "high", via: ["child"] } })), /parent \(high\): child/);
 });
 
-test("waiver expires and fails closed", () => {
-  assert.throws(() => assertScopedDevelopmentAudit(makeReport(), makeLock(), new Date(EXPIRES_ON_UTC + "T00:00:00Z")));
-});
-
-test("no findings needs no waiver", () => {
-  const clean = { metadata: { vulnerabilities: { total: 0 } }, vulnerabilities: {} };
-  assert.deepEqual(assertScopedDevelopmentAudit(clean, makeLock(), new Date("2027-01-01T00:00:00Z")), { exceptional: [] });
+test("inconsistent reports and malformed reports fail closed", () => {
+  const inconsistent = report();
+  inconsistent.metadata.vulnerabilities.total = 1;
+  assert.throws(() => assertFullAuditClean(inconsistent));
+  assert.throws(() => assertFullAuditClean({ error: true }));
+  assert.throws(() => assertProductionClean({}));
 });
