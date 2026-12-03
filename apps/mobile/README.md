@@ -47,6 +47,12 @@ npm test
 - Kayıt mantığı `src/persistence/persistence.ts` içinde ve platformdan bağımsız;
   `npm test` bellek içi depoyla test eder (yazma sırasında süreç öldürülmesi dahil).
 
+## Ölçüm (#210)
+
+- `src/metrics`: son 30 günün oturum, hamle, kelime, oyun sonu ve ilk hamle süresi **sayıları**. Kimlik
+  ve oyun içeriği yok, ağa hiçbir şey gönderilmez. "Kayıtlı verileri sil" ölçümü de siler.
+- Cihaz kabul listesi: [`docs/qa/Q210_MOBILE_QA.md`](../../docs/qa/Q210_MOBILE_QA.md).
+
 ## Web önizlemesi (yalnız geliştirme)
 
 Cihaz olmadan arayüzü görmek için: `npm run web`. Gesture Handler ve Reanimated web'de de çalışır,

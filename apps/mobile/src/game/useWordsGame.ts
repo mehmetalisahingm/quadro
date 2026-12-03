@@ -9,6 +9,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { createMetricsRecorder, type MetricsRecorder } from "../metrics/metrics";
 import { deviceStore } from "../persistence/deviceStore";
 import {
   createPersistence,
@@ -31,6 +32,7 @@ function freshSeed(): number {
 
 type Boot = {
   persistence: Persistence;
+  metrics: MetricsRecorder;
   state: GameState;
   meta: GameMeta;
   records: Records;
@@ -50,6 +52,7 @@ function boot(): Boot {
         : null;
   return {
     persistence,
+    metrics: createMetricsRecorder(deviceStore),
     state: loaded.state ?? createGame({ seed: freshSeed() }),
     meta: loaded.state ? loaded.meta : EMPTY_META,
     records: persistence.loadRecords(),
@@ -64,7 +67,7 @@ function boot(): Boot {
  */
 export function useWordsGame() {
   const [initial] = useState(boot);
-  const { persistence } = initial;
+  const { persistence, metrics } = initial;
   const [state, setState] = useState<GameState>(initial.state);
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
   const [records, setRecords] = useState<Records>(initial.records);
@@ -79,11 +82,17 @@ export function useWordsGame() {
     latest.current = { state, meta };
   });
   useEffect(() => {
+    metrics.foreground();
     const subscription = AppState.addEventListener("change", (next) => {
-      if (next !== "active") persistence.saveGame(latest.current.state, latest.current.meta);
+      if (next === "active") {
+        metrics.foreground();
+        return;
+      }
+      persistence.saveGame(latest.current.state, latest.current.meta);
+      metrics.background();
     });
     return () => subscription.remove();
-  }, [persistence]);
+  }, [persistence, metrics]);
 
   useEffect(() => {
     if (!notice) return;
@@ -110,6 +119,8 @@ export function useWordsGame() {
       let nextRecords = persistence.recordWords(records, lengths);
       if (outcome.state.over) nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
 
+      metrics.move(lengths.length, outcome.state.over);
+
       setState(outcome.state);
       setMeta(nextMeta);
       setRecords(nextRecords);
@@ -117,7 +128,7 @@ export function useWordsGame() {
       setLastMove({ result: outcome.result, id: moveId.current, clearedLetters });
       return outcome.result;
     },
-    [state, meta, records, persistence],
+    [state, meta, records, persistence, metrics],
   );
 
   /** Ücretsiz yeniden başlatma. Yarım bırakılan oyunun skoru da rekora işlenir. */
@@ -147,6 +158,7 @@ export function useWordsGame() {
   /** Cihazdaki tüm Quadro Words verisini siler ve temiz bir oyunla başlar. */
   const eraseAll = useCallback(() => {
     persistence.clearAll();
+    metrics.clear();
     const fresh = createGame({ seed: freshSeed() });
     setRecords(EMPTY_RECORDS);
     setSettings(DEFAULT_SETTINGS);
@@ -154,7 +166,7 @@ export function useWordsGame() {
     setMeta(EMPTY_META);
     setLastMove(null);
     setNotice("Kayıtlı veriler silindi.");
-  }, [persistence]);
+  }, [persistence, metrics]);
 
   const best = meta.assisted ? records.best : Math.max(records.best, state.score);
 
