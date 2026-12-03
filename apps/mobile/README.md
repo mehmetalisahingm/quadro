@@ -47,6 +47,16 @@ npm test
 - Kayıt mantığı `src/persistence/persistence.ts` içinde ve platformdan bağımsız;
   `npm test` bellek içi depoyla test eder (yazma sırasında süreç öldürülmesi dahil).
 
+## İlerleme (#217)
+
+`src/progress` saf mantıktır; henüz ekrana bağlı değildir.
+
+- Gün Türkiye saatiyle (UTC+3) değişir; günlük ve haftalık tohum herkeste aynıdır ve motor sürümünü içerir.
+- Her ödülün dönemli kimliği vardır ve bir kez ödenir; saati geri almak ödülü yeniden açmaz. Saati
+  ileri almak çevrimdışı engellenemez; ödüller bu yüzden yalnız XP ve ücretsiz temadır.
+- Seri: her yedi günde bir dinlenme hakkı (en çok iki); kaçırılan gün haktan düşer.
+- Aynı hamle iki kez sayılmaz (`gameId` + `seq`). Bozuk kayıt reddedilir.
+
 ## Web önizlemesi (yalnız geliştirme)
 
 Cihaz olmadan arayüzü görmek için: `npm run web`. Gesture Handler ve Reanimated web'de de çalışır,
