@@ -48,6 +48,7 @@
   "expo": {
     "install": {
       "exclude": [
+        "@expo/metro-runtime",
         "expo",
         "expo-dev-client",
         "expo-sqlite"
