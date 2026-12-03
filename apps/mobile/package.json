@@ -42,12 +42,13 @@
     "vitest": "4.1.12"
   },
   "overrides": {
-    "minimatch": "11.0.1",
+    "minimatch": "11.0.8",
     "cross-spawn": "7.1.0"
   },
   "expo": {
     "install": {
       "exclude": [
+        "@expo/metro-runtime",
         "expo",
         "expo-dev-client",
         "expo-sqlite"
