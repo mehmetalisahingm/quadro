@@ -93,7 +93,7 @@ export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (poi
 
   return <section className={`q-game-shell ${styles.shell}`} aria-labelledby="risk-title">
     <div className={styles.heading}><span>QUADRO · RİSK</span><h1 id="risk-title">Ne kadar eminsin?</h1>
-      <p>100 puanla başla. Dörtlünü seç, puan yatır. Doğru tahmin kazandırır, yanlış tahmin yatırdığın puanı götürür. Dört hatada veya puanın sıfıra inince oyun biter.</p>
+      <p>100 oyun puanıyla başla. Dörtlünü seç ve ne kadar puanla deneyeceğini belirle. Doğru tahmin skorunu artırır, yanlış tahmin seçtiğin puanı azaltır. Dört hatada veya puanın sıfıra inince oyun biter.</p><p>Puanların parasal değeri yoktur; gerçek para veya ödül söz konusu değildir.</p>
       <p>{onFinish ? "Her doğru grup 100 temel puan kazandırır; 100 başlangıç puanının üzerindeki bakiyen bonus olarak üç oyun hedefine eklenir." : "Bugünün günlük bulmacasıyla oynarsın."}</p></div>
     <div className={styles.scoreboard}><div><span>PUANIN</span><strong>{score}</strong></div><div><span>KALAN HATA</span><strong>{snapshot.mistakesRemaining} / 4</strong></div></div>
     {onFinish && <p>Hedefe yazılacak puan: <strong>{snapshot.solvedGroupIds.length * 100 + Math.max(0, score - 100)}</strong></p>}
@@ -104,7 +104,7 @@ export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (poi
         const word = words.get(id);
         return word ? <WordTile key={id} id={id} text={word.text} selected={snapshot.selectedWordIds.includes(id)} onToggle={() => commit({ ...game, snapshot: toggleWord(puzzle, snapshot, id) })} /> : null;
       })}</div>
-      <div className={styles.wager}><label htmlFor="risk-wager">Yatıracağın puan <strong>{amount}</strong></label>
+      <div className={styles.wager}><label htmlFor="risk-wager">Bu tahminde kullanacağın puan <strong>{amount}</strong></label>
         <input id="risk-wager" type="range" min="1" max={score} value={amount} onChange={(event) => setWager(Number(event.target.value))} />
         <div><span>1 puan</span><span>{score} puan</span></div></div>
       <div className="q-game-controls"><button type="button" className="q-game-control" onClick={() => commit({ ...game, snapshot: shuffleBoard(snapshot, Math.random) })}>Karıştır</button>
