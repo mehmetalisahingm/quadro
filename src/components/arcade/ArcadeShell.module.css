@@ -17,3 +17,7 @@
 .navItem[aria-current="page"] > span { color: #ffdc77; }
 .navItem:focus-visible, .miniBrand:focus-visible { outline: 3px solid #fff1aa; outline-offset: 3px; }
 @media (max-width: 600px) { .page { padding-inline: 12px; } .topline { min-height: 65px; } .title { min-height: 170px; padding: 22px 8px; } .navigation { bottom: 4px; margin-top: 18px; padding: 6px; border-radius: 18px; } .navItem { min-height: 52px; font-size: 10px; } .navItem > span { font-size: 24px; } }
+
+.siteInfo { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; margin-top: 28px; font-size: 13px; line-height: 1.6; }
+.siteInfo a { color: #c8daf5; text-decoration: underline; text-underline-offset: 3px; }
+.siteInfo a:focus-visible { outline: 3px solid #fff1aa; outline-offset: 3px; }
