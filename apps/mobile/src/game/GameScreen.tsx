@@ -25,6 +25,7 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
+import { radius, space, TOUCH_MIN } from "../design/tokens";
 import { palette, type Palette } from "../theme";
 import { shareText } from "../persistence/persistence";
 import { describePiece, pieceSize, PieceView } from "./PieceView";
@@ -258,12 +259,13 @@ export function GameScreen() {
                       height: cell,
                       borderRadius: Math.max(4, cell * 0.2),
                       backgroundColor: letter ? colors.tile : ghost ? colors.ghost : colors.surface,
-                      borderColor: placeable ? colors.accent : colors.line,
-                      borderWidth: placeable ? 2 : 1,
+                      borderColor: placeable || ghost ? colors.accent : letter ? colors.tileEdge : colors.cellLine,
+                      borderWidth: placeable || ghost ? 2 : 1,
+                      borderStyle: ghost && !placeable ? "dashed" : "solid",
                     },
                   ]}
                 >
-                  <Text style={[styles.cellLetter, { fontSize: cell * 0.5, color: letter ? colors.tileInk : colors.accent }]}>
+                  <Text style={[styles.cellLetter, { fontSize: cell * 0.5, color: letter ? colors.tileInk : colors.ink }]}>
                     {letter ?? (ghost ? ghostLetters.get(key) : "")}
                   </Text>
                   {flashKeys.has(key) ? (
@@ -513,7 +515,7 @@ const styles = StyleSheet.create({
   scoreBox: { alignItems: "center", minWidth: 90 },
   score: { fontSize: 32, fontWeight: "700", fontVariant: ["tabular-nums"] },
   gain: { fontSize: 13, fontWeight: "700" },
-  toggle: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, minHeight: 32, justifyContent: "center" },
+  toggle: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: TOUCH_MIN, justifyContent: "center" },
   words: { minHeight: 20, fontSize: 14, fontWeight: "700", letterSpacing: 1 },
   board: { alignItems: "center" },
   row: { flexDirection: "row" },
@@ -526,9 +528,9 @@ const styles = StyleSheet.create({
   card: { position: "absolute", left: 16, right: 16, bottom: 24, maxWidth: 520, alignSelf: "center", borderWidth: 1, borderRadius: 20, padding: 18, gap: 12 },
   cardText: { fontSize: 14, lineHeight: 20 },
   overTitle: { fontSize: 22, fontWeight: "700" },
-  button: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 18, minHeight: 44, justifyContent: "center" },
+  button: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: 18, minHeight: TOUCH_MIN, justifyContent: "center" },
   buttonText: { fontSize: 15, fontWeight: "700" },
   outline: { borderWidth: 1.5, backgroundColor: "transparent" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  settingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 44 },
+  settingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: TOUCH_MIN },
 });
