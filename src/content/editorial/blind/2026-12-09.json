@@ -1,73 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "q-029",
+  "id": "q-001",
   "date": "2026-12-09",
   "language": "tr",
   "purpose": "optional-blind-trial",
   "words": [
-    {
-      "id": "q029-w02",
-      "text": "VALİZ"
-    },
-    {
-      "id": "q029-w06",
-      "text": "SÜRMANŞET"
-    },
-    {
-      "id": "q029-w04",
-      "text": "PORTFÖY"
-    },
-    {
-      "id": "q029-w08",
-      "text": "İLAN"
-    },
-    {
-      "id": "q029-w05",
-      "text": "MANŞET"
-    },
-    {
-      "id": "q029-w10",
-      "text": "DOKUN"
-    },
-    {
-      "id": "q029-w15",
-      "text": "EMLAK"
-    },
-    {
-      "id": "q029-w16",
-      "text": "KEMAL"
-    },
-    {
-      "id": "q029-w14",
-      "text": "KELAM"
-    },
-    {
-      "id": "q029-w09",
-      "text": "KAYDIR"
-    },
-    {
-      "id": "q029-w13",
-      "text": "KALEM"
-    },
-    {
-      "id": "q029-w11",
-      "text": "YAKINLAŞTIR"
-    },
-    {
-      "id": "q029-w12",
-      "text": "DÖNDÜR"
-    },
-    {
-      "id": "q029-w01",
-      "text": "BAVUL"
-    },
-    {
-      "id": "q029-w03",
-      "text": "HEYBE"
-    },
-    {
-      "id": "q029-w07",
-      "text": "KÖŞE YAZISI"
-    }
+    { "id": "q001-w11", "text": "FOTOĞRAF" },
+    { "id": "q001-w03", "text": "BATAK" },
+    { "id": "q001-w14", "text": "KUTU" },
+    { "id": "q001-w06", "text": "OJE" },
+    { "id": "q001-w09", "text": "HALAY" },
+    { "id": "q001-w01", "text": "OKEY" },
+    { "id": "q001-w16", "text": "CUMA" },
+    { "id": "q001-w07", "text": "PARFÜM" },
+    { "id": "q001-w12", "text": "KÜREK" },
+    { "id": "q001-w04", "text": "KİNG" },
+    { "id": "q001-w15", "text": "MİZAH" },
+    { "id": "q001-w05", "text": "KREM" },
+    { "id": "q001-w10", "text": "DİKKAT" },
+    { "id": "q001-w02", "text": "PİŞTİ" },
+    { "id": "q001-w13", "text": "DENİZ" },
+    { "id": "q001-w08", "text": "SALÇA" }
   ]
 }

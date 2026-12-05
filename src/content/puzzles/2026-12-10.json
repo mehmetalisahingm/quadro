@@ -1,108 +1,60 @@
 {
   "schemaVersion": 1,
   "revision": 1,
-  "id": "q-030",
+  "id": "q-002",
   "date": "2026-12-10",
   "language": "tr",
-  "status": "draft",
-  "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "status": "published",
+  "author": "mehmetalisahingm",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
-      "id": "q030-g1",
-      "title": "MASAÜSTÜ BİLGİSAYAR DONANIMI",
+      "id": "q002-g1",
+      "title": "KAHVALTILIKLAR",
       "words": [
-        {
-          "id": "q030-w01",
-          "text": "KLAVYE"
-        },
-        {
-          "id": "q030-w02",
-          "text": "FARE"
-        },
-        {
-          "id": "q030-w03",
-          "text": "MONİTÖR"
-        },
-        {
-          "id": "q030-w04",
-          "text": "KASA"
-        }
+        { "id": "q002-w01", "text": "ZEYTİN" },
+        { "id": "q002-w02", "text": "PEYNİR" },
+        { "id": "q002-w03", "text": "REÇEL" },
+        { "id": "q002-w04", "text": "BAL" }
       ],
       "difficulty": 1,
-      "explanation": "Klavye, fare, monitör ve kasa masaüstü bilgisayar kurulumunun fiziksel parçalarıdır."
+      "explanation": "Dört kelime geleneksel bir kahvaltı sofrasında doğrudan karşılaşabileceğimiz yiyeceklerdir."
     },
     {
-      "id": "q030-g2",
-      "title": "RESİMDE KULLANILAN BOYALAR",
+      "id": "q002-g2",
+      "title": "HAYVANLAR",
       "words": [
-        {
-          "id": "q030-w05",
-          "text": "YAĞLIBOYA"
-        },
-        {
-          "id": "q030-w06",
-          "text": "SULUBOYA"
-        },
-        {
-          "id": "q030-w07",
-          "text": "GUAJ"
-        },
-        {
-          "id": "q030-w08",
-          "text": "PASTEL"
-        }
+        { "id": "q002-w05", "text": "KURT" },
+        { "id": "q002-w06", "text": "ASLAN" },
+        { "id": "q002-w07", "text": "TAVŞAN" },
+        { "id": "q002-w08", "text": "KAPLAN" }
       ],
       "difficulty": 2,
-      "explanation": "Yağlıboya, suluboya, guaj ve pastel resim yapımında kullanılan boya türleridir."
+      "explanation": "Kurt, aslan, tavşan ve kaplan hayvan adlarıdır; bu grup diğer üçünde kullanılmayan yalın anlamdadır."
     },
     {
-      "id": "q030-g3",
-      "title": "SESİ NİTELEYEN SÖZCÜKLER",
+      "id": "q002-g3",
+      "title": "ATMAKLA KURULAN İFADELER",
       "words": [
-        {
-          "id": "q030-w09",
-          "text": "TİZ"
-        },
-        {
-          "id": "q030-w10",
-          "text": "PES"
-        },
-        {
-          "id": "q030-w11",
-          "text": "GÜR"
-        },
-        {
-          "id": "q030-w12",
-          "text": "KISIK"
-        }
+        { "id": "q002-w09", "text": "İMZA" },
+        { "id": "q002-w10", "text": "GOL" },
+        { "id": "q002-w11", "text": "TAŞ" },
+        { "id": "q002-w12", "text": "TUR" }
       ],
       "difficulty": 3,
-      "explanation": "Tiz, pes, gür ve kısık bir sesin nasıl duyulduğunu anlatır. Tiz/pes perdeyi, gür/kısık sesin gücünü veya çıkışını niteler."
+      "explanation": "İmza atmak, gol atmak, taş atmak ve tur atmak doğal Türkçe fiil tamlamalarıdır."
     },
     {
-      "id": "q030-g4",
-      "title": "___ GÖREVLİSİ",
+      "id": "q002-g4",
+      "title": "KESMEKLE KURULAN İFADELER",
       "words": [
-        {
-          "id": "q030-w13",
-          "text": "GÜVENLİK"
-        },
-        {
-          "id": "q030-w14",
-          "text": "GİŞE"
-        },
-        {
-          "id": "q030-w15",
-          "text": "ARAŞTIRMA"
-        },
-        {
-          "id": "q030-w16",
-          "text": "SANDIK"
-        }
+        { "id": "q002-w13", "text": "AĞAÇ" },
+        { "id": "q002-w14", "text": "BİLET" },
+        { "id": "q002-w15", "text": "CEZA" },
+        { "id": "q002-w16", "text": "SAÇ" }
       ],
       "difficulty": 4,
-      "explanation": "Güvenlik görevlisi, gişe görevlisi, araştırma görevlisi ve sandık görevlisi aynı sözcükle tamamlanır."
+      "explanation": "Ağaç kesmek, bilet kesmek, ceza kesmek ve saç kesmek aynı fiille kurulan yerleşik kullanımlardır."
     }
   ]
 }

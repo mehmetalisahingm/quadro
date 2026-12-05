@@ -1,73 +1,73 @@
 {
   "schemaVersion": 1,
-  "id": "q-036",
+  "id": "q-008",
   "date": "2026-12-16",
   "language": "tr",
   "purpose": "optional-blind-trial",
   "words": [
     {
-      "id": "q036-w01",
-      "text": "KÖMÜR"
+      "id": "q008-w03",
+      "text": "TEREYAĞI"
     },
     {
-      "id": "q036-w06",
-      "text": "BALE"
+      "id": "q008-w11",
+      "text": "BUZ"
     },
     {
-      "id": "q036-w11",
-      "text": "ŞAMPUAN"
+      "id": "q008-w20",
+      "text": "BİNBAŞI"
     },
     {
-      "id": "q036-w16",
-      "text": "KUM"
+      "id": "q008-w06",
+      "text": "VOLEYBOL"
     },
     {
-      "id": "q036-w04",
-      "text": "BOR"
+      "id": "q008-w08",
+      "text": "GOLF"
     },
     {
-      "id": "q036-w07",
-      "text": "TİYATRO"
+      "id": "q008-w05",
+      "text": "TENİS"
     },
     {
-      "id": "q036-w10",
-      "text": "DUŞ JELİ"
+      "id": "q008-w12",
+      "text": "CEVİZ"
     },
     {
-      "id": "q036-w13",
-      "text": "DUVAR"
+      "id": "q008-w10",
+      "text": "KALP"
     },
     {
-      "id": "q036-w02",
-      "text": "PETROL"
+      "id": "q008-w04",
+      "text": "PEYNİR"
     },
     {
-      "id": "q036-w05",
-      "text": "OPERA"
+      "id": "q008-w18",
+      "text": "ONUR"
     },
     {
-      "id": "q036-w12",
-      "text": "HAVLU"
+      "id": "q008-w19",
+      "text": "İKİNDİ"
     },
     {
-      "id": "q036-w15",
-      "text": "MASA"
+      "id": "q008-w09",
+      "text": "REKOR"
     },
     {
-      "id": "q036-w03",
-      "text": "DOĞALGAZ"
+      "id": "q008-w17",
+      "text": "BEŞİK"
     },
     {
-      "id": "q036-w08",
-      "text": "PANDOMİM"
+      "id": "q008-w01",
+      "text": "YOĞURT"
     },
     {
-      "id": "q036-w09",
-      "text": "LİF"
+      "id": "q008-w07",
+      "text": "HENTBOL"
     },
     {
-      "id": "q036-w14",
-      "text": "KOL"
+      "id": "q008-w02",
+      "text": "KEFİR"
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Quadro — 11 Kasım 2026 yayın takvimi (Q38 / Q41)
 
+> **Güncel takvim:** [Q38_RELEASE_CALENDAR_2026-12-09.md](Q38_RELEASE_CALENDAR_2026-12-09.md) (5 Aralık). Bu belge 11 Kasım planının kaydıdır.
+
 **Karar:** Mehmet · 5 Kasım 2026. **Hedef resmî başlangıç:** 11 Kasım 2026 Çarşamba, Türkiye (Europe/Istanbul) 00.00. **Mehmet + Utku son sürüm/yayın onayları:** BEKLİYOR. Bu tarih hedefidir, GO kararı değildir.
 
 ## İlkeler

@@ -1,73 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "q-032",
+  "id": "q-004",
   "date": "2026-12-12",
   "language": "tr",
   "purpose": "optional-blind-trial",
   "words": [
-    {
-      "id": "q032-w03",
-      "text": "PASAPORT"
-    },
-    {
-      "id": "q032-w05",
-      "text": "KUPA"
-    },
-    {
-      "id": "q032-w09",
-      "text": "DUR"
-    },
-    {
-      "id": "q032-w11",
-      "text": "GİRİLMEZ"
-    },
-    {
-      "id": "q032-w02",
-      "text": "SERTİFİKA"
-    },
-    {
-      "id": "q032-w13",
-      "text": "BABA"
-    },
-    {
-      "id": "q032-w04",
-      "text": "RUHSAT"
-    },
-    {
-      "id": "q032-w10",
-      "text": "YOL VER"
-    },
-    {
-      "id": "q032-w01",
-      "text": "DİPLOMA"
-    },
-    {
-      "id": "q032-w15",
-      "text": "MAMA"
-    },
-    {
-      "id": "q032-w14",
-      "text": "DEDE"
-    },
-    {
-      "id": "q032-w12",
-      "text": "PARK YAPILMAZ"
-    },
-    {
-      "id": "q032-w07",
-      "text": "SİNEK"
-    },
-    {
-      "id": "q032-w06",
-      "text": "KARO"
-    },
-    {
-      "id": "q032-w08",
-      "text": "MAÇA"
-    },
-    {
-      "id": "q032-w16",
-      "text": "CİCİ"
-    }
+    { "id": "q004-w10", "text": "DÜDÜK" },
+    { "id": "q004-w03", "text": "ŞEFTALİ" },
+    { "id": "q004-w06", "text": "KADIKÖY" },
+    { "id": "q004-w15", "text": "DENKLEM" },
+    { "id": "q004-w01", "text": "KAVUN" },
+    { "id": "q004-w12", "text": "SİREN" },
+    { "id": "q004-w08", "text": "ŞİLE" },
+    { "id": "q004-w13", "text": "DÜĞÜM" },
+    { "id": "q004-w04", "text": "KAYISI" },
+    { "id": "q004-w09", "text": "ZİL" },
+    { "id": "q004-w05", "text": "MALTEPE" },
+    { "id": "q004-w16", "text": "ŞİFRE" },
+    { "id": "q004-w02", "text": "KARPUZ" },
+    { "id": "q004-w11", "text": "KORNA" },
+    { "id": "q004-w07", "text": "BEYKOZ" },
+    { "id": "q004-w14", "text": "BULMACA" }
   ]
 }

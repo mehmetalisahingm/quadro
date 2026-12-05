@@ -1,108 +1,60 @@
 {
   "schemaVersion": 1,
   "revision": 1,
-  "id": "q-029",
+  "id": "q-001",
   "date": "2026-12-09",
   "language": "tr",
-  "status": "draft",
-  "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "status": "published",
+  "author": "mehmetalisahingm",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
-      "id": "q029-g1",
-      "title": "EŞYA TAŞIMAYA YARAYANLAR",
+      "id": "q001-g1",
+      "title": "MASA VE KART OYUNLARI",
       "words": [
-        {
-          "id": "q029-w01",
-          "text": "BAVUL"
-        },
-        {
-          "id": "q029-w02",
-          "text": "VALİZ"
-        },
-        {
-          "id": "q029-w03",
-          "text": "HEYBE"
-        },
-        {
-          "id": "q029-w04",
-          "text": "PORTFÖY"
-        }
+        { "id": "q001-w01", "text": "OKEY" },
+        { "id": "q001-w02", "text": "PİŞTİ" },
+        { "id": "q001-w03", "text": "BATAK" },
+        { "id": "q001-w04", "text": "KİNG" }
       ],
       "difficulty": 1,
-      "explanation": "Bavul, valiz, heybe ve portföy eşya taşımaya yarar. Portföy burada belge taşınan el çantası anlamındadır."
+      "explanation": "Dört kelime Türkiye'de yaygın masa veya iskambil oyunlarının adıdır."
     },
     {
-      "id": "q029-g2",
-      "title": "GAZETE SAYFASINDAKİLER",
+      "id": "q001-g2",
+      "title": "SÜRÜLEBİLENLER",
       "words": [
-        {
-          "id": "q029-w05",
-          "text": "MANŞET"
-        },
-        {
-          "id": "q029-w06",
-          "text": "SÜRMANŞET"
-        },
-        {
-          "id": "q029-w07",
-          "text": "KÖŞE YAZISI"
-        },
-        {
-          "id": "q029-w08",
-          "text": "İLAN"
-        }
+        { "id": "q001-w05", "text": "KREM" },
+        { "id": "q001-w06", "text": "OJE" },
+        { "id": "q001-w07", "text": "PARFÜM" },
+        { "id": "q001-w08", "text": "SALÇA" }
       ],
       "difficulty": 2,
-      "explanation": "Manşet ana haberi öne çıkarır; sürmanşet gazete adının üzerindedir. Köşe yazısı ve ilan da gazete sayfasında yer alabilir."
+      "explanation": "Krem, oje, parfüm ve salça Türkçede doğal biçimde 'sürmek' fiiliyle kullanılır."
     },
     {
-      "id": "q029-g3",
-      "title": "DOKUNMATİK EKRAN EYLEMLERİ",
+      "id": "q001-g3",
+      "title": "ÇEKMEKLE KURULAN İFADELER",
       "words": [
-        {
-          "id": "q029-w09",
-          "text": "KAYDIR"
-        },
-        {
-          "id": "q029-w10",
-          "text": "DOKUN"
-        },
-        {
-          "id": "q029-w11",
-          "text": "YAKINLAŞTIR"
-        },
-        {
-          "id": "q029-w12",
-          "text": "DÖNDÜR"
-        }
+        { "id": "q001-w09", "text": "HALAY" },
+        { "id": "q001-w10", "text": "DİKKAT" },
+        { "id": "q001-w11", "text": "FOTOĞRAF" },
+        { "id": "q001-w12", "text": "KÜREK" }
       ],
       "difficulty": 3,
-      "explanation": "Kaydır, dokun, yakınlaştır ve döndür dokunmatik ekrandaki hareketleri tarif eden komutlardır."
+      "explanation": "Halay çekmek, dikkat çekmek, fotoğraf çekmek ve kürek çekmek yerleşik ifadelerdir."
     },
     {
-      "id": "q029-g4",
-      "title": "AYNI BEŞ HARFİN FARKLI DİZİLİŞLERİ",
+      "id": "q001-g4",
+      "title": "BAŞINA KARA GELENLER",
       "words": [
-        {
-          "id": "q029-w13",
-          "text": "KALEM"
-        },
-        {
-          "id": "q029-w14",
-          "text": "KELAM"
-        },
-        {
-          "id": "q029-w15",
-          "text": "EMLAK"
-        },
-        {
-          "id": "q029-w16",
-          "text": "KEMAL"
-        }
+        { "id": "q001-w13", "text": "DENİZ" },
+        { "id": "q001-w14", "text": "KUTU" },
+        { "id": "q001-w15", "text": "MİZAH" },
+        { "id": "q001-w16", "text": "CUMA" }
       ],
       "difficulty": 4,
-      "explanation": "Dördünde de A, E, K, L, M harfleri birer kez bulunur. Kelam söz, kemal olgunluk anlamına da gelir; kişi adı bilgisi gerekmez."
+      "explanation": "Karadeniz, karakutu, kara mizah ve Kara Cuma ifadeleri 'kara' ile kurulur."
     }
   ]
 }

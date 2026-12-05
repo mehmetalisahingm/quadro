@@ -1,73 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "q-030",
+  "id": "q-002",
   "date": "2026-12-10",
   "language": "tr",
   "purpose": "optional-blind-trial",
   "words": [
-    {
-      "id": "q030-w03",
-      "text": "MONİTÖR"
-    },
-    {
-      "id": "q030-w05",
-      "text": "YAĞLIBOYA"
-    },
-    {
-      "id": "q030-w07",
-      "text": "GUAJ"
-    },
-    {
-      "id": "q030-w08",
-      "text": "PASTEL"
-    },
-    {
-      "id": "q030-w13",
-      "text": "GÜVENLİK"
-    },
-    {
-      "id": "q030-w09",
-      "text": "TİZ"
-    },
-    {
-      "id": "q030-w01",
-      "text": "KLAVYE"
-    },
-    {
-      "id": "q030-w11",
-      "text": "GÜR"
-    },
-    {
-      "id": "q030-w12",
-      "text": "KISIK"
-    },
-    {
-      "id": "q030-w14",
-      "text": "GİŞE"
-    },
-    {
-      "id": "q030-w02",
-      "text": "FARE"
-    },
-    {
-      "id": "q030-w15",
-      "text": "ARAŞTIRMA"
-    },
-    {
-      "id": "q030-w06",
-      "text": "SULUBOYA"
-    },
-    {
-      "id": "q030-w04",
-      "text": "KASA"
-    },
-    {
-      "id": "q030-w16",
-      "text": "SANDIK"
-    },
-    {
-      "id": "q030-w10",
-      "text": "PES"
-    }
+    { "id": "q002-w11", "text": "TAŞ" },
+    { "id": "q002-w04", "text": "BAL" },
+    { "id": "q002-w15", "text": "CEZA" },
+    { "id": "q002-w07", "text": "TAVŞAN" },
+    { "id": "q002-w09", "text": "İMZA" },
+    { "id": "q002-w14", "text": "BİLET" },
+    { "id": "q002-w02", "text": "PEYNİR" },
+    { "id": "q002-w05", "text": "KURT" },
+    { "id": "q002-w16", "text": "SAÇ" },
+    { "id": "q002-w10", "text": "GOL" },
+    { "id": "q002-w01", "text": "ZEYTİN" },
+    { "id": "q002-w08", "text": "KAPLAN" },
+    { "id": "q002-w13", "text": "AĞAÇ" },
+    { "id": "q002-w12", "text": "TUR" },
+    { "id": "q002-w03", "text": "REÇEL" },
+    { "id": "q002-w06", "text": "ASLAN" }
   ]
 }
