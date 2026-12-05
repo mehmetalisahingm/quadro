@@ -90,5 +90,5 @@ Expo Go yerine **development build** ile çalışır.
 - `expo` 58.0.25, `@expo/metro-runtime` 58.0.17, `expo-dev-client` 58.0.20 ve `expo-sqlite` 58.0.17 sabit: projede iki haftadan yeni paket
   sürümü kullanılmaz. `expo install --check` daha yeni bir yama önerirse bu kural gereği
   `package.json` içindeki `expo.install.exclude` ile atlanır; yükseltme ayrı bir PR'da yapılır.
-- `@expo/fingerprint`'in kullandığı minimatch için `overrides` ile 11.0.8 (kök projeyle aynı
+- `@expo/fingerprint`'in kullandığı minimatch için `overrides` ile 11.0.10 (kök projeyle aynı
   güvenlik düzeltmesi).
