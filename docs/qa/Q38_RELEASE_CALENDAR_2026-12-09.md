@@ -20,8 +20,8 @@ Karar: Mehmet, 5 Aralık 2026 ("takvimi yeniden tarihleyelim, geçmiş oyuncu ka
 
 | Ölçüm | Değer |
 | --- | --- |
-| 9 Aralık–7 Ocak takviminde onaylı | 11/30 |
-| İlk 14 gün (9–22 Aralık) onaylı | 11/14 |
+| 9 Aralık–7 Ocak takviminde onaylı | 12/30 |
+| İlk 14 gün (9–22 Aralık) onaylı | 12/14 |
 | Eksik onay (ilk 14 gün) | `q-004` (12 Aralık), `q-005` (13 Aralık), `q-009` (17 Aralık, revizyon 3) |
 
 İlk 14 günün kesintisiz onaylı olması için bu üç bulmacanın Utku tarafından kör denenip onaylanması gerekir. `q-008` ve `q-011`'deki grup değişikliklerinin (#184) son onayı Mehmet'tedir.
@@ -34,11 +34,11 @@ Karar: Mehmet, 5 Aralık 2026 ("takvimi yeniden tarihleyelim, geçmiş oyuncu ka
 | 2026-12-10 | `q-002` | 1 | **onaylı** |
 | 2026-12-11 | `q-003` | 1 | **onaylı** |
 | 2026-12-12 | `q-004` | 1 | draft |
-| 2026-12-13 | `q-005` | 1 | draft |
+| 2026-12-13 | `q-005` | 2 | draft |
 | 2026-12-14 | `q-006` | 1 | **onaylı** |
 | 2026-12-15 | `q-007` | 1 | **onaylı** |
 | 2026-12-16 | `q-008` | 2 | **onaylı** |
-| 2026-12-17 | `q-009` | 3 | draft |
+| 2026-12-17 | `q-009` | 4 | **onaylı** |
 | 2026-12-18 | `q-010` | 1 | **onaylı** |
 | 2026-12-19 | `q-011` | 2 | **onaylı** |
 | 2026-12-20 | `q-012` | 1 | **onaylı** |

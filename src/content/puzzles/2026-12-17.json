@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "revision": 3,
+  "revision": 4,
   "id": "q-009",
   "date": "2026-12-17",
   "language": "tr",
-  "status": "draft",
+  "status": "published",
   "author": "mehmetalisahingm",
-  "reviewer": "review-pending",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
       "id": "q009-g1",
@@ -53,7 +53,7 @@
           "text": "BLENDER"
         }
       ],
-      "difficulty": 2,
+      "difficulty": 3,
       "explanation": "Ütü, süpürge, fırın ve blender evde elektrikle kullanılan yaygın aletlerdir."
     },
     {
@@ -77,7 +77,7 @@
           "text": "KAN"
         }
       ],
-      "difficulty": 3,
+      "difficulty": 4,
       "explanation": "Zaman kaybetmek, para kaybetmek, denge kaybetmek ve kan kaybetmek doğal Türkçe kullanımlardır."
     },
     {
@@ -101,7 +101,7 @@
           "text": "KINA"
         }
       ],
-      "difficulty": 4,
+      "difficulty": 2,
       "explanation": "Gelin, damat, nikâh ve kına düğünle ilgili sözcüklerdir."
     }
   ]
