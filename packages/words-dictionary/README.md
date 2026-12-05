@@ -21,7 +21,7 @@ onayı ve hukuki görüş gerekir (#204, #202). Repoda yalnız projenin kendi ya
 1. **Normalizasyon:** NFC; Türkçe büyük harf (i→İ, ı→I, noktalı i'nin fazladan U+0307'si atılır);
    şapkalı ünlüler düzleşir (Â→A, Î→İ, Û→U). Sonuç `Intl`'e bağlı değildir, her platformda aynıdır.
 2. **Alfabe:** yalnız Türk alfabesinin 29 harfi; boşluk, tire, kesme, rakam, q/w/x içeren madde elenir.
-3. **Uzunluk:** 4–7 harf (7×7 tahta). `--min-length` / `--max-length` ile değişir.
+3. **Uzunluk:** 3–7 harf (7×7 tahta; en kısa kelime sahip kararıyla 3). `--min-length` / `--max-length` ile değişir.
 4. **Kelime türü:** varsayılan isim, sıfat, zarf. Fiil mastarları (-mak/-mek), ünlem, zamir, bağlaç
    vb. elenir. Fiiller `--pos noun,adj,adv,verb` ile açılabilir; ürün kararı.
 5. **Özel ad ve kısaltma** elenir. **Yasak liste** uygulanır.

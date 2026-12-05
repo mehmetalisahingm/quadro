@@ -25,7 +25,7 @@ const { values } = parseArgs({
     license: { type: "string" },
     url: { type: "string" },
     revision: { type: "string" },
-    "min-length": { type: "string", default: "4" },
+    "min-length": { type: "string", default: "3" },
     "max-length": { type: "string", default: "7" },
     pos: { type: "string", default: DEFAULT_POS.join(",") },
     blocklist: { type: "string", default: "data/blocklist.tr.txt" },
