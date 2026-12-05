@@ -40,7 +40,7 @@ test("Risk: kural anlatımı, klavyeyle duruş seçimi ve Cesur kazanç", async 
   await expect(page.getByRole("radio", { name: /Cesur/ })).toBeChecked();
   await expect(page.getByRole("radio", { name: /Efsane/ })).toBeDisabled();
   await grupla(page, tahta.groups[0]!.words);
-  await expect(page.getByText("POT", { exact: true }).locator("..")).toContainText("175");
+  await expect(page.getByText("PUANIN", { exact: true }).locator("..")).toContainText("175");
   await expect(page.getByRole("radio", { name: /Efsane/ })).toBeEnabled();
   await tasmaYok(page);
   await kanit(page, "risk");
