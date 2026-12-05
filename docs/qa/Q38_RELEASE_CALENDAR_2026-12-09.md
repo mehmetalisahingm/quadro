@@ -22,9 +22,9 @@ Karar: Mehmet, 5 Aralık 2026 ("takvimi yeniden tarihleyelim, geçmiş oyuncu ka
 | --- | --- |
 | 9 Aralık–7 Ocak takviminde onaylı | 12/30 |
 | İlk 14 gün (9–22 Aralık) onaylı | 12/14 |
-| Eksik onay (ilk 14 gün) | `q-004` (12 Aralık), `q-005` (13 Aralık), `q-009` (17 Aralık, revizyon 3) |
+| Eksik onay (ilk 14 gün) | `q-004` (12 Aralık), `q-005` (13 Aralık) |
 
-İlk 14 günün kesintisiz onaylı olması için bu üç bulmacanın Utku tarafından kör denenip onaylanması gerekir. `q-008` ve `q-011`'deki grup değişikliklerinin (#184) son onayı Mehmet'tedir.
+5 Aralık'ta Utku üç bulmacayı kör oynadı: `q-009` onaylandı ve yayına açıldı (revizyon 4, zorluk sırası düzeltildi). `q-004` ve `q-005`'i de onayladı, ama bu ikisinin yazarı Utku olduğu için yazar dışından yayın onayı Mehmet'te; Mehmet onaylayınca ilk 14 gün tamamlanır. `q-008`, `q-011` ve `q-009`'daki grup değişikliklerinin (#184) son onayı da Mehmet'tedir.
 
 ## Takvim
 
