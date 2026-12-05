@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameSnapshot, Puzzle } from "@/features/game/contracts";
 import { clearSelection, createInitialSnapshot, createSeededRandom, shuffleBoard, submitSelection, toggleWord } from "@/features/game/engine";
 import { checkCompatibility } from "@/lib/persistence/compatibility";
 import { parseStoredRecord } from "@/lib/persistence/record";
 import { feedbackMessage } from "./presentation";
+import { specialFinish, specialProgress, specialStart } from "@/lib/analytics/specialMode";
+import { persistSignedInSpecialResult } from "@/lib/results/remote";
 import { SolvedGroup } from "./SolvedGroup";
 import { WordTile } from "./WordTile";
 import styles from "./RiskGame.module.css";
@@ -40,16 +42,32 @@ function readGame(puzzle: Puzzle, key: string): RiskState {
   } catch { return fresh; }
 }
 
-export function RiskGame({ puzzle }: { puzzle: Puzzle }) {
+export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (points: number) => void }) {
   const key = `quadro:risk:v1:${puzzle.date}:${puzzle.id}:${puzzle.revision}`;
   const [game, setGame] = useState<RiskState | null>(null);
   const [wager, setWager] = useState(10);
   const [message, setMessage] = useState("");
   const [storageError, setStorageError] = useState(false);
+  const submittedResult = useRef<string | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => setGame(readGame(puzzle, key)), 0);
     return () => window.clearTimeout(timer);
   }, [puzzle, key]);
+  useEffect(() => {
+    if (!game) return;
+    const balance = scoreFor(game);
+    if (onFinish && game.snapshot.status === "playing" && balance > 0) specialStart(puzzle, "risk", game.snapshot.attempts.length > 0);
+    if (game.snapshot.status !== "playing" || balance === 0) {
+      const base = game.snapshot.solvedGroupIds.length * 100;
+      const points = base + Math.max(0, balance - 100);
+      if (onFinish) specialFinish(puzzle, "risk", game.snapshot, game.snapshot.mistakesRemaining, points);
+      if (onFinish && submittedResult.current !== puzzle.id) {
+        submittedResult.current = puzzle.id;
+        persistSignedInSpecialResult(game.snapshot, { mode: "risk", wagers: game.wagers });
+      }
+      onFinish?.(points);
+    }
+  }, [game, onFinish, puzzle]);
 
   function commit(next: RiskState) {
     setGame(next);
@@ -69,14 +87,16 @@ export function RiskGame({ puzzle }: { puzzle: Puzzle }) {
     setMessage(feedbackMessage(result.outcome));
     if (result.outcome.verdict === "invalid" || result.outcome.verdict === "repeated") return;
     commit({ snapshot: result.snapshot, wagers: [...game.wagers, amount] });
+    if (onFinish) specialProgress(puzzle, "risk", result.snapshot, result.snapshot.mistakesRemaining);
     setMessage(`${feedbackMessage(result.outcome)} ${result.outcome.verdict === "correct" ? "+" : "−"}${amount} puan.`);
   }
 
   return <section className={`q-game-shell ${styles.shell}`} aria-labelledby="risk-title">
     <div className={styles.heading}><span>QUADRO · RİSK</span><h1 id="risk-title">Ne kadar eminsin?</h1>
-      <p>100 puanla başla. Dörtlünü seç, puan yatır. Doğru tahmin kazandırır, yanlış tahmin yatırdığın puanı götürür. Dört hatada veya puanın sıfıra inince oyun biter.</p>
-      <p>Bugünün günlük bulmacasıyla oynarsın.</p></div>
+      <p>100 oyun puanıyla başla. Dörtlünü seç ve ne kadar puanla deneyeceğini belirle. Doğru tahmin skorunu artırır, yanlış tahmin seçtiğin puanı azaltır. Dört hatada veya puanın sıfıra inince oyun biter.</p><p>Puanların parasal değeri yoktur; gerçek para veya ödül söz konusu değildir.</p>
+      <p>{onFinish ? "Her doğru grup 100 temel puan kazandırır; 100 başlangıç puanının üzerindeki bakiyen bonus olarak üç oyun hedefine eklenir." : "Bugünün günlük bulmacasıyla oynarsın."}</p></div>
     <div className={styles.scoreboard}><div><span>PUANIN</span><strong>{score}</strong></div><div><span>KALAN HATA</span><strong>{snapshot.mistakesRemaining} / 4</strong></div></div>
+    {onFinish && <p>Hedefe yazılacak puan: <strong>{snapshot.solvedGroupIds.length * 100 + Math.max(0, score - 100)}</strong></p>}
     {storageError && <p role="alert">İlerleme kaydedilemedi. Bu sekme açıkken oynamaya devam edebilirsin.</p>}
     {snapshot.solvedGroupIds.map((id) => { const group = puzzle.groups.find((item) => item.id === id); return group ? <SolvedGroup key={id} group={group} /> : null; })}
     {!finished && <>
@@ -84,7 +104,7 @@ export function RiskGame({ puzzle }: { puzzle: Puzzle }) {
         const word = words.get(id);
         return word ? <WordTile key={id} id={id} text={word.text} selected={snapshot.selectedWordIds.includes(id)} onToggle={() => commit({ ...game, snapshot: toggleWord(puzzle, snapshot, id) })} /> : null;
       })}</div>
-      <div className={styles.wager}><label htmlFor="risk-wager">Yatıracağın puan <strong>{amount}</strong></label>
+      <div className={styles.wager}><label htmlFor="risk-wager">Bu tahminde kullanacağın puan <strong>{amount}</strong></label>
         <input id="risk-wager" type="range" min="1" max={score} value={amount} onChange={(event) => setWager(Number(event.target.value))} />
         <div><span>1 puan</span><span>{score} puan</span></div></div>
       <div className="q-game-controls"><button type="button" className="q-game-control" onClick={() => commit({ ...game, snapshot: shuffleBoard(snapshot, Math.random) })}>Karıştır</button>
