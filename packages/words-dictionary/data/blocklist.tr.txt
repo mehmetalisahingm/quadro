@@ -1,0 +1,3 @@
+# Editoryal yasak liste: sözlükte olsa bile oyunda kelime sayılmayacak sözcükler
+# (hakaret, argo, ayrımcı ifadeler). Her satıra bir ya da boşlukla ayrılmış kelimeler.
+# İçerik editoryal incelemeyle doldurulur (#204, #216); derleyici normalleştirip uygular.

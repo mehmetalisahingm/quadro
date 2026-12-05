@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameSnapshot, Puzzle } from "@/features/game/contracts";
 import { clearSelection, createInitialSnapshot, createSeededRandom, shuffleBoard, submitSelection, toggleWord } from "@/features/game/engine";
@@ -19,8 +19,11 @@ import {
 import { checkCompatibility } from "@/lib/persistence/compatibility";
 import { parseStoredRecord } from "@/lib/persistence/record";
 import { ModeIntro } from "./ModeIntro";
+import { baseScore } from "@/features/game/specialEnergy";
 import { wrongGuesses, type SpecialFinish } from "./specialFinish";
 import { feedbackMessage } from "./presentation";
+import { specialFinish, specialProgress, specialStart } from "@/lib/analytics/specialMode";
+import { persistSignedInSpecialResult } from "@/lib/results/remote";
 import { SolvedGroup } from "./SolvedGroup";
 import { WordTile } from "./WordTile";
 import styles from "./RiskGame.module.css";
@@ -97,6 +100,7 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
   const [game, setGame] = useState<ChallengeState | null>(null);
   const [message, setMessage] = useState("");
   const [storageError, setStorageError] = useState(false);
+  const submittedResult = useRef<string | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -118,9 +122,18 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
   const bonus = mode === "bomb" ? bomb?.bonus ?? 0 : ladder?.bonus ?? 0;
 
   useEffect(() => {
-    if (!game || !finished) return;
-    onFinish?.({ won, mistakes: wrongGuesses(game.snapshot), bonus });
-  }, [game, finished, won, bonus, onFinish]);
+    if (!game) return;
+    if (onFinish && !finished) specialStart(puzzle, mode, game.snapshot.attempts.length > 0);
+    if (!finished) return;
+    const result: SpecialFinish = { won, mistakes: wrongGuesses(game.snapshot), bonus };
+    // Puan: 400 − 100 × hata + mod bonusu (#172). Sunucu yeni kuralları baştan oynatır (verifySpecial).
+    if (onFinish) specialFinish(puzzle, mode, game.snapshot, remaining, baseScore(result) + bonus);
+    if (onFinish && submittedResult.current !== `${mode}:${puzzle.id}`) {
+      submittedResult.current = `${mode}:${puzzle.id}`;
+      persistSignedInSpecialResult(game.snapshot, { mode, bombId: game.bombId, cooledAt: game.cooledAt });
+    }
+    onFinish?.(result);
+  }, [game, finished, won, bonus, remaining, mode, onFinish, puzzle]);
 
   function commit(next: ChallengeState) {
     setGame(next);
@@ -143,6 +156,10 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
     const shielded = mode === "ladder" && game.shieldArmed && result.outcome.verdict !== "correct";
     const next: ChallengeState = { ...game, snapshot: result.snapshot, shieldAt: shielded ? turn : game.shieldAt, shieldArmed: game.shieldArmed && !shielded };
     commit(next);
+    if (onFinish) {
+      const left = mode === "bomb" && next.bombId ? bombTotals(puzzle, next.snapshot, next.bombId, next.cooledAt).remaining : next.snapshot.mistakesRemaining;
+      specialProgress(puzzle, mode, next.snapshot, left);
+    }
     let extra = "";
     if (shielded) extra = " Kalkan puanını ve çarpanını korudu.";
     if (mode === "bomb" && next.bombId) {
@@ -168,7 +185,7 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
   return <section className={`q-game-shell ${styles.shell}`} aria-labelledby="challenge-title">
     <div className={styles.heading}><span>QUADRO · {mode === "ladder" ? "ÇARPAN MERDİVENİ" : "BOMBA KART"}</span>
       <h1 id="challenge-title">{mode === "ladder" ? "Devam mı, kasa mı?" : "Fitil bitmeden bul."}</h1>
-      <p>{onFinish ? "Kazanırsan temel skorun 400 − 100 × yanlış tahmindir; dört hata hakkın var. Mod bonusu enerji kazandırmaz." : "Bugünün günlük bulmacasıyla oynarsın; dört hata hakkın var."}</p></div>
+      <p>{onFinish ? "Kazanırsan temel skorun 400 − 100 × yanlış tahmindir; dört hata hakkın var. Mod bonusu enerji kazandırmaz." : "Bugünün günlük bulmacasıyla oynarsın; dört hata hakkın var."}</p><p>Puanlar yalnızca oyun içi skor içindir; parasal değeri veya nakit ödülü yoktur.</p></div>
     {mode === "ladder"
       ? <ModeIntro mode="ladder" title="Çarpan Merdiveni nasıl oynanır?" rules={LADDER_RULES} />
       : <ModeIntro mode="bomb" title="Bomba Kart nasıl oynanır?" rules={BOMB_RULES} />}

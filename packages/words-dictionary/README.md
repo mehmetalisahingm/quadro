@@ -1,0 +1,55 @@
+# @quadro/words-dictionary
+
+Quadro Words sözlük derleyicisi (#204). Kaynak kelime listelerini, oyunun yüklediği doğrulanmış ve
+belirlenimci sözlük dosyasına çevirir. Normalizasyon ve dosya doğrulaması motordadır
+(`@quadro/words-engine`: `normalizeWord`, `loadDictionaryAsset`); derleyici ve oyun aynı kodu kullanır.
+
+## Lisans kapısı
+
+**Lisansı ve dağıtım izni doğrulanmamış hiçbir kaynağın çıktısı repoya ya da uygulamaya girmez.**
+Bu tür derlemeler `local/` altına yazılır; klasör `.gitignore`'dadır. Ticari dağıtım için sahip
+onayı ve hukuki görüş gerekir (#204, #202). Repoda yalnız projenin kendi yazdığı veriler vardır:
+
+| Dosya | İçerik |
+|---|---|
+| `data/test-words.tr.txt` | Projenin elle yazdığı 248 yaygın kelime (yalnız geliştirme ve iç test) |
+| `data/blocklist.tr.txt` | Editoryal yasak liste (şimdilik boş; içerik editoryal incelemeyle, #216) |
+| `fixtures/zemberek-sample.dict` | Zemberek biçimini taklit eden, elle yazılmış örnek satırlar (gerçek veri değil) |
+
+## Kurallar
+
+1. **Normalizasyon:** NFC; Türkçe büyük harf (i→İ, ı→I, noktalı i'nin fazladan U+0307'si atılır);
+   şapkalı ünlüler düzleşir (Â→A, Î→İ, Û→U). Sonuç `Intl`'e bağlı değildir, her platformda aynıdır.
+2. **Alfabe:** yalnız Türk alfabesinin 29 harfi; boşluk, tire, kesme, rakam, q/w/x içeren madde elenir.
+3. **Uzunluk:** 4–7 harf (7×7 tahta). `--min-length` / `--max-length` ile değişir.
+4. **Kelime türü:** varsayılan isim, sıfat, zarf. Fiil mastarları (-mak/-mek), ünlem, zamir, bağlaç
+   vb. elenir. Fiiller `--pos noun,adj,adv,verb` ile açılabilir; ürün kararı.
+5. **Özel ad ve kısaltma** elenir. **Yasak liste** uygulanır.
+6. **Çekimli biçimler** (KALEMLER, KARTI) sözlükte yoktur: kaynaklar kök/madde listesidir.
+7. **Tekilleştirme ve sıralama:** normalleştirilmiş biçimde tekil, kod noktası sırasında. Çıktıda
+   tarih ya da makineye bağlı alan yok: aynı girdi her zaman bayt bayt aynı dosyayı verir.
+
+Çıktı ayrıca harf sıklıklarını (`letterFrequency`, yüzde) taşır; #206 parça üreticisi harf
+ekonomisini buradan kurar.
+
+## Kullanım
+
+```bash
+npm ci
+npm test
+npm run build:test-dictionary
+```
+
+`build:test-dictionary` mobil uygulamanın test sözlüğünü (`apps/mobile/assets/dictionary/test.tr.json`)
+yeniden üretir. Testler repodaki dosyanın güncel olduğunu denetler; listeyi değiştirince bu komutu
+çalıştırın.
+
+Lisanslı bir kaynağı yalnız yerelde derlemek için (örnek: Zemberek):
+
+```bash
+npx tsx src/cli.ts --source zemberek --input local/master-dictionary.dict \
+  --name Zemberek --license "Apache-2.0 (doğrulanmadı)" --revision <commit> \
+  --out local/zemberek.tr.json --report local/zemberek.report.json
+```
+
+Rapor (`--report`) her red sebebinin sayısını ve örneklerini verir.

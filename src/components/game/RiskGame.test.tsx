@@ -9,7 +9,7 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 const [first, second] = standardPuzzle.groups;
-const potValue = () => screen.getByText("POT").nextElementSibling?.textContent;
+const potValue = () => screen.getByText("PUANIN").nextElementSibling?.textContent;
 
 function guess(words: readonly { text: string }[]) {
   for (const word of words) fireEvent.click(screen.getByRole("button", { name: word.text }));
@@ -41,7 +41,7 @@ describe("RiskGame", () => {
     expect(screen.getByRole("status").textContent).toContain("Renk de doğru!");
   });
 
-  it("pot sıfırlanınca oyun biter ve karar dökümü gösterilir", async () => {
+  it("puan sıfırlanınca oyun biter ve karar dökümü gösterilir", async () => {
     const finish = vi.fn();
     render(<RiskGame puzzle={standardPuzzle} onFinish={finish} />);
     fireEvent.click(await screen.findByRole("radio", { name: /Cesur/ }));

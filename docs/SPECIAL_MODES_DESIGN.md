@@ -12,9 +12,9 @@ Her modda ortak olanlar:
 
 ## Risk: güven ve karar
 
-**Hedef:** potu büyütmek. 100 ile başlar; pot sıfırlanırsa oyun biter.
+**Hedef:** puanı büyütmek. 100 ile başlar; puan sıfırlanırsa oyun biter.
 
-**Döngü:** kartları seç → duruşu seç → Grupla → pot güncellenir → sonraki turun seçenekleri değişir.
+**Döngü:** kartları seç → duruşu seç → Grupla → puan güncellenir → sonraki turun seçenekleri değişir.
 
 | Karar | Seçenekler | Etkisi |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Her modda ortak olanlar:
 
 **Turlar arası bağ:** Efsane yalnız bir önceki tahmin doğruysa açılır. Yanlış bir tahmin zinciri koparır ve sonraki turda Efsane kapanır. İlk tahminde Efsane yoktur.
 
-**Bonus:** potun 100'ü aşan kısmı. Eski puan yatırma kayıtları açılır; yatırılan miktar duruşa çevrilir (≤ 25 Güvenli, ≤ 75 Cesur, üstü Efsane) ve tahmin geçmişi korunur.
+**Bonus:** puanın 100'ü aşan kısmı. Eski sürümün kayıtları açılır; o kayıttaki miktar duruşa çevrilir (≤ 25 Güvenli, ≤ 75 Cesur, üstü Efsane) ve tahmin geçmişi korunur.
 
 ## Çarpan Merdiveni: yükselme ve kasa
 
@@ -41,14 +41,14 @@ Her modda ortak olanlar:
 | Karar | Seçenekler | Etkisi |
 | --- | --- | --- |
 | Kasaya almak | Şimdi / daha sonra | Ortadaki puan güvene girer, çarpan 1×'e döner |
-| Kalkan (tek kullanım) | Kur / kurma | Kurulduktan sonraki ilk yanlışta pot ve çarpan korunur |
+| Kalkan (tek kullanım) | Kur / kurma | Kurulduktan sonraki ilk yanlışta ortadaki puan ve çarpan korunur |
 
 | Olay | Sonuç |
 | --- | --- |
 | Doğru grup | +100 × çarpan; çarpan bir basamak yükselir (1× → 2× → 3× → 4×, en fazla 4×) |
-| Yanlış, kalkan yok | Ortadaki pot ve çarpan sıfırlanır; kasa korunur |
-| Yanlış, kalkan kurulu | Pot ve çarpan korunur; kalkan tükenir |
-| Son grup | Ortadaki pot kendiliğinden kasaya girer |
+| Yanlış, kalkan yok | Ortadaki puan ve çarpan sıfırlanır; kasa korunur |
+| Yanlış, kalkan kurulu | Ortadaki puan ve çarpan korunur; kalkan tükenir |
+| Son grup | Ortadaki puan kendiliğinden kasaya girer |
 
 Hep kasaya almak çarpanı hiç yükseltmez, hiç almamak tek yanlışta potu kaybettirir; kalkanın zamanlaması bu dengeyi değiştirir.
 
@@ -75,3 +75,17 @@ Hep kasaya almak çarpanı hiç yükseltmez, hiç almamak tek yanlışta potu ka
 Bombalı kart artık rastgele değil, tahtadan deterministik seçilir. Eski kayıtlarda bombanın yeri korunur.
 
 **Bonus:** etkisiz kılma bonusu. Ek hatalar hata hakkından düşer ama "yanlış tahmin" sayılmaz; temel skoru yalnız gerçek yanlış tahminler belirler.
+
+## Sunucu doğrulaması
+
+Giriş yapmış oyuncunun özel mod sonucu, sunucuda tahta yeniden yüklenip baştan oynatılarak doğrulanır (`src/lib/results/verifySpecial.ts`). İstemci sonucu değil, kararlarını gönderir:
+
+| Mod | Kanıt | Sunucunun denetlediği |
+| --- | --- | --- |
+| Risk | `plays`: her tahminin duruşu ve (Efsane'de) renk tahmini | Efsane yalnız doğru tahminden sonra; puan sıfırlanınca oyun biter, sonrasında tahmin kabul edilmez |
+| Çarpan Merdiveni | ek kanıt yok | Hata sayısı motorla aynı; kasa ve kalkan yalnız bonusu etkiler |
+| Bomba Kart | `bombId`, `cooledAt` | Fitil, soğutma ve patlamadaki ek hatalar; soğutma anı geçerli tur aralığında |
+
+Geçiş: bu sürümden önceki istemcilerin gönderdiği `wagers` (Risk) ve `cooledAt` alanı olmayan `bombId` (Bomba) eski kurallarla doğrulanmaya devam eder. Eski istemciler önbellekten temizlendiğinde bu yol kaldırılabilir.
+
+Metin dili: puanlar oyun içidir; "bahis", "yatırmak", "pot" gibi kumar çağrışımlı ifadeler arayüzde kullanılmaz (#234).
