@@ -310,7 +310,7 @@ export function GameScreen() {
       {tutorial && !state.over && panel === "closed" ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityLiveRegion="polite">
           <Text style={[styles.cardText, { color: colors.ink }]}>
-            Bir parçayı sürükleyip tahtaya bırak. Yan yana ya da alt alta 4 harflik bir kelime kurunca kelime silinir. Dokunarak da
+            Bir parçayı sürükleyip tahtaya bırak. Yan yana ya da alt alta en az 3 harflik bir kelime kurunca kelime silinir. Dokunarak da
             seçip yerleştirebilirsin.
           </Text>
           <Pressable onPress={dismissTutorial} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>

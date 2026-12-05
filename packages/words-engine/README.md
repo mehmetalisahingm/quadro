@@ -11,7 +11,7 @@ API'si kullanmaz. Aynı motor mobilde, web'de ve sunucu tarafı skor doğrulamas
 3. **Yerleştirme** atomiktir: parçanın tüm hücreleri tahtada ve boş olmalı. Değilse hiçbir şey
    değişmez ve sebep döner (`out-of-bounds`, `occupied`, `bad-slot`, `game-over`).
 4. **Kelime:** Yerleştirmeden sonra, yeni hücre içeren her satır ve sütunda dolu hücrelerin
-   kesintisiz dizileri taranır. Sözlükte olan, en az 4 harfli ve en az bir yeni hücre içeren alt
+   kesintisiz dizileri taranır. Sözlükte olan, en az 3 harfli ve en az bir yeni hücre içeren alt
    diziler aday olur.
 5. **Seçim:** Aynı doğrultuda adaylar uzunluğa göre (büyükten küçüğe), eşitlikte başlangıç
    koordinatına göre (küçükten büyüğe) seçilir; seçilenle çakışan aday atlanır.
@@ -32,7 +32,7 @@ cevap gelince yalnız orası ve ilgili test değişir.
 | V1 | Yalnız soldan sağa ve yukarıdan aşağıya okunur; ters okuma yok. | `directions` |
 | V2 | Aynı dizide çakışmayan iki kelime birlikte silinir; çakışanlardan uzun olan kazanır. | `findWords` |
 | V3 | Çoklu kelime çarpanı 1 + 0,5 × (n − 1). | `comboStep` |
-| — | En kısa kelime 4 harf (playtest 3'ü deneyebilir). | `minWordLength` |
+| — | En kısa kelime 3 harf (sahip kararı, 5 Aralık 2026). Kayıtlı oyun kendi ayarıyla sürer. | `minWordLength` |
 | — | Puan katsayısı 10. | `lengthFactor` |
 
 ## Determinizm, replay ve kayıt

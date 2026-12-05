@@ -76,8 +76,17 @@ describe("kelime bulma ve silme", () => {
     expect(outcome.ok && outcome.result.words).toEqual([]);
   });
 
-  it("en az 4 harf: 3 harflik kelime silinmez", () => {
-    const { state, source } = game([["single", "L"]], ["KA.....", ...EMPTY7.slice(1)]);
+  it("en az 3 harf: 3 harflik kelime silinir, 2 harflik silinmez", () => {
+    const three = game([["single", "L"]], ["KA.....", ...EMPTY7.slice(1)]);
+    const cleared = applyMove(three.state, { slot: 0, row: 0, col: 2 }, dict("KAL"), three.source);
+    expect(cleared.ok && cleared.result.words.map((w) => w.word)).toEqual(["KAL"]);
+    const two = game([["single", "L"]], ["K......", ...EMPTY7.slice(1)]);
+    const kept = applyMove(two.state, { slot: 0, row: 0, col: 1 }, dict("KL"), two.source);
+    expect(kept.ok && kept.result.words).toEqual([]);
+  });
+
+  it("eski 4 harf ayarıyla kayıtlı oyun kendi kuralıyla sürer", () => {
+    const { state, source } = game([["single", "L"]], ["KA.....", ...EMPTY7.slice(1)], { minWordLength: 4 });
     const outcome = applyMove(state, { slot: 0, row: 0, col: 2 }, dict("KAL"), source);
     expect(outcome.ok && outcome.result.words).toEqual([]);
   });
