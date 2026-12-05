@@ -37,6 +37,8 @@ export function PieceView({ piece, cell, gap, colors, dimmed = false }: Props) {
               height: cell,
               borderRadius: Math.max(4, cell * 0.2),
               backgroundColor: colors.tile,
+              borderWidth: 1,
+              borderColor: colors.tileEdge,
             },
           ]}
         >
