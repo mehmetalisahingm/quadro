@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-027",
   "date": "2027-01-04",
   "language": "tr",
-  "status": "draft",
+  "status": "published",
   "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
       "id": "q027-g1",
-      "title": "DİKİŞ KUTUSUNDAKİLER",
+      "title": "PEYNİR ÇEŞİTLERİ",
       "words": [
         {
           "id": "q027-w01",
-          "text": "İĞNE"
+          "text": "KAŞAR"
         },
         {
           "id": "q027-w02",
-          "text": "İPLİK"
+          "text": "LOR"
         },
         {
           "id": "q027-w03",
-          "text": "MAKAS"
+          "text": "TULUM"
         },
         {
           "id": "q027-w04",
-          "text": "YÜKSÜK"
+          "text": "ÇÖKELEK"
         }
       ],
       "difficulty": 1,
-      "explanation": "İğne, iplik, makas ve parmağı koruyan yüksük dikiş kutusunda bulunabilir."
+      "explanation": "Kaşar, lor, tulum ve çökelek Türkiye'de yaygın peynir çeşitleridir."
     },
     {
       "id": "q027-g2",
