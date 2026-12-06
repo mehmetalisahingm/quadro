@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-024",
   "date": "2027-01-01",
   "language": "tr",
@@ -34,27 +34,27 @@
     },
     {
       "id": "q024-g2",
-      "title": "BASILI YAYIN TÜRLERİ",
+      "title": "SAAT PARÇALARI",
       "words": [
         {
           "id": "q024-w05",
-          "text": "DERGİ"
+          "text": "KADRAN"
         },
         {
           "id": "q024-w06",
-          "text": "GAZETE"
+          "text": "AKREP"
         },
         {
           "id": "q024-w07",
-          "text": "ANSİKLOPEDİ"
+          "text": "YELKOVAN"
         },
         {
           "id": "q024-w08",
-          "text": "BROŞÜR"
+          "text": "ZEMBEREK"
         }
       ],
-      "difficulty": 2,
-      "explanation": "Dergi, gazete, ansiklopedi ve broşür basılı yayın türleridir; aynı sıklıkta yayımlanmaları gerekmez."
+      "difficulty": 3,
+      "explanation": "Kadran, akrep, yelkovan ve zemberek mekanik bir saatin parçalarıdır: kadran yüzü, akrep ve yelkovan kısa ve uzun ibre, zemberek saati çalıştıran yay."
     },
     {
       "id": "q024-g3",
@@ -77,7 +77,7 @@
           "text": "QR"
         }
       ],
-      "difficulty": 3,
+      "difficulty": 2,
       "explanation": "Posta kodu, kaynak kodu, hata kodu ve QR kodu: her kartın ardından kodu gelir. QR, karekodlarda görülen harflerdir."
     },
     {
