@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-025",
   "date": "2027-01-02",
   "language": "tr",
-  "status": "draft",
+  "status": "published",
   "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
       "id": "q025-g1",
@@ -94,15 +94,15 @@
         },
         {
           "id": "q025-w15",
-          "text": "YEDİK"
+          "text": "İKİZ"
         },
         {
           "id": "q025-w16",
-          "text": "BİNE"
+          "text": "ONU"
         }
       ],
       "difficulty": 4,
-      "explanation": "Yalnız son harf silinir: BİRA → BİR, ALTIN → ALTI, YEDİK → YEDİ, BİNE → BİN. YEDİK çekimli fiildir; BİNE, bin sayısının yönelme hâlidir."
+      "explanation": "Yalnız son harf silinir: BİRA → BİR, İKİZ → İKİ, ALTIN → ALTI, ONU → ON."
     }
   ]
 }
