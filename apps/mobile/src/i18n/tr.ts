@@ -1,0 +1,57 @@
+/**
+ * Türkçe arayüz metinleri: kaynak dil. Anahtarlar burada tanımlanır; `en.ts` aynı anahtarları
+ * zorunlu tutar. `{ad}` yer tutucudur. `tekil|çoğul` biçimi yalnız `count` parametresiyle çalışır
+ * (Türkçede çoğul eki sayıyla değişmediği için tek biçim yeterli).
+ */
+export const tr = {
+  brand: "QUADRO WORDS",
+  bestLabel: "Rekor {best}",
+  scoreLabel: "Puan {score}",
+  gainWords: "{count} kelime",
+  settings: "Ayarlar",
+  boardLabel: "{size} satır {size} sütunluk tahta",
+  cellLabel: "Satır {row}, sütun {col}, {content}",
+  cellEmpty: "boş",
+  cellPlaceable: ", seçili parça buraya konabilir",
+  announceCleared: "{words} silindi, {points} puan.",
+  announceOver: "Oyun bitti. Hiçbir parça sığmıyor.",
+  tutorial: "Bir parçayı sürükleyip tahtaya bırak. Yan yana ya da alt alta en az {min} harflik bir kelime kurunca kelime silinir. Dokunarak da seçip yerleştirebilirsin.",
+  gotIt: "Anladım",
+  haptics: "Titreşim",
+  on: "Açık",
+  off: "Kapalı",
+  language: "Dil",
+  languageSystem: "Cihaz dili",
+  languageTr: "Türkçe",
+  languageEn: "English",
+  stats: "Rekor {best} · {games} oyun · {words} kelime",
+  statsLongest: " · en uzun {length} harf",
+  newGame: "Yeni oyun",
+  eraseData: "Kayıtlı verileri sil",
+  close: "Kapat",
+  confirmNewTitle: "Yeni oyun başlasın mı?",
+  confirmNewBody: "Bu oyun {score} puanla bitirilecek ve skoru rekorlarına işlenecek.",
+  confirmEraseTitle: "Veriler silinsin mi?",
+  confirmEraseBody: "Kayıtlı oyun, rekorlar, istatistikler ve ayarlar bu cihazdan silinecek. Bu işlem geri alınamaz.",
+  erase: "Sil",
+  cancel: "Vazgeç",
+  overTitle: "Oyun bitti",
+  overBody: "Hiçbir parça sığmıyor. Puan {score} · {words} kelime · rekor {best}",
+  overAssisted: " · destekli rekor {best}",
+  playAgain: "Yeniden oyna",
+  share: "Sonucu paylaş",
+  pieceLabel: "Parça {n}: {letters}, {shape}",
+  pieceHint: "Seçmek için iki kez dokun, sonra tahtada bir hücre seç.",
+  shapeSingle: "tek harf",
+  shapeHorizontal: "yatay",
+  shapeVertical: "dikey",
+  shapeCorner: "köşeli",
+  shareText: "Quadro Words · {score} puan · {words} kelime",
+  shareLongest: " · en uzun kelime {length} harf",
+  noticeBackup: "Son kayıt okunamadı; bir önceki hamleden devam ediliyor.",
+  noticeCorrupt: "Kayıtlı oyun okunamadı; yeni oyun başlatıldı.",
+  noticeErased: "Kayıtlı veriler silindi.",
+} as const;
+
+export type MessageKey = keyof typeof tr;
+export type Messages = Readonly<Record<MessageKey, string>>;

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:test-dictionary": "tsx src/cli.ts --source plain --input data/test-words.tr.txt --name \"Quadro test sözlüğü\" --license \"Quadro projesinin kendi listesi (yalnız test)\" --out ../../apps/mobile/assets/dictionary/test.tr.json",
-    "compile": "tsx src/cli.ts"
+    "compile": "tsx src/cli.ts",
+    "simulate": "tsx src/simulate.ts"
   },
   "dependencies": {
     "@quadro/words-engine": "file:../words-engine"

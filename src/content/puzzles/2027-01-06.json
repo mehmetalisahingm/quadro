@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "id": "q-029",
+  "date": "2027-01-06",
+  "language": "tr",
+  "status": "published",
+  "author": "Codex (mehmetalisahingm talebiyle; Q27)",
+  "reviewer": "Utkuuzun14",
+  "groups": [
+    {
+      "id": "q029-g1",
+      "title": "EŞYA TAŞIMAYA YARAYANLAR",
+      "words": [
+        {
+          "id": "q029-w01",
+          "text": "BAVUL"
+        },
+        {
+          "id": "q029-w02",
+          "text": "VALİZ"
+        },
+        {
+          "id": "q029-w03",
+          "text": "HEYBE"
+        },
+        {
+          "id": "q029-w04",
+          "text": "PORTFÖY"
+        }
+      ],
+      "difficulty": 1,
+      "explanation": "Bavul, valiz, heybe ve portföy eşya taşımaya yarar. Portföy burada belge taşınan el çantası anlamındadır."
+    },
+    {
+      "id": "q029-g2",
+      "title": "HAMAMDA BULUNANLAR",
+      "words": [
+        {
+          "id": "q029-w05",
+          "text": "KURNA"
+        },
+        {
+          "id": "q029-w06",
+          "text": "PEŞTAMAL"
+        },
+        {
+          "id": "q029-w07",
+          "text": "NALIN"
+        },
+        {
+          "id": "q029-w08",
+          "text": "GÖBEKTAŞI"
+        }
+      ],
+      "difficulty": 2,
+      "explanation": "Kurna su akan mermer tekne, peştamal hamamda kuşanılan örtü, nalın tahta takunya, göbektaşı ortadaki sıcak mermer sekidir."
+    },
+    {
+      "id": "q029-g3",
+      "title": "DOKUNMATİK EKRAN EYLEMLERİ",
+      "words": [
+        {
+          "id": "q029-w09",
+          "text": "KAYDIR"
+        },
+        {
+          "id": "q029-w10",
+          "text": "DOKUN"
+        },
+        {
+          "id": "q029-w11",
+          "text": "YAKINLAŞTIR"
+        },
+        {
+          "id": "q029-w12",
+          "text": "DÖNDÜR"
+        }
+      ],
+      "difficulty": 3,
+      "explanation": "Kaydır, dokun, yakınlaştır ve döndür dokunmatik ekrandaki hareketleri tarif eden komutlardır."
+    },
+    {
+      "id": "q029-g4",
+      "title": "AYNI BEŞ HARFİN FARKLI DİZİLİŞLERİ",
+      "words": [
+        {
+          "id": "q029-w13",
+          "text": "KALEM"
+        },
+        {
+          "id": "q029-w14",
+          "text": "KELAM"
+        },
+        {
+          "id": "q029-w15",
+          "text": "EMLAK"
+        },
+        {
+          "id": "q029-w16",
+          "text": "KEMAL"
+        }
+      ],
+      "difficulty": 4,
+      "explanation": "Dördünde de A, E, K, L, M harfleri birer kez bulunur. Kelam söz, kemal olgunluk anlamına da gelir; kişi adı bilgisi gerekmez."
+    }
+  ]
+}
