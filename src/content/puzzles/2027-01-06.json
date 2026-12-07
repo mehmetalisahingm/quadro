@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-029",
   "date": "2027-01-06",
   "language": "tr",
-  "status": "draft",
+  "status": "published",
   "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
       "id": "q029-g1",
@@ -34,27 +34,27 @@
     },
     {
       "id": "q029-g2",
-      "title": "GAZETE SAYFASINDAKİLER",
+      "title": "HAMAMDA BULUNANLAR",
       "words": [
         {
           "id": "q029-w05",
-          "text": "MANŞET"
+          "text": "KURNA"
         },
         {
           "id": "q029-w06",
-          "text": "SÜRMANŞET"
+          "text": "PEŞTAMAL"
         },
         {
           "id": "q029-w07",
-          "text": "KÖŞE YAZISI"
+          "text": "NALIN"
         },
         {
           "id": "q029-w08",
-          "text": "İLAN"
+          "text": "GÖBEKTAŞI"
         }
       ],
       "difficulty": 2,
-      "explanation": "Manşet ana haberi öne çıkarır; sürmanşet gazete adının üzerindedir. Köşe yazısı ve ilan da gazete sayfasında yer alabilir."
+      "explanation": "Kurna su akan mermer tekne, peştamal hamamda kuşanılan örtü, nalın tahta takunya, göbektaşı ortadaki sıcak mermer sekidir."
     },
     {
       "id": "q029-g3",
