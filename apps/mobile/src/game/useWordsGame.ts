@@ -20,6 +20,7 @@ import {
   type Records,
   type Settings,
 } from "../persistence/persistence";
+import type { MessageKey } from "../i18n";
 import { GAME_DICTIONARY } from "./dictionary";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
@@ -35,7 +36,7 @@ type Boot = {
   meta: GameMeta;
   records: Records;
   settings: Settings;
-  notice: string | null;
+  notice: MessageKey | null;
 };
 
 /** Açılış: kayıtlı oyun varsa oradan devam, yoksa yeni oyun. Okuma senkron ve doğrulanmış. */
@@ -44,9 +45,9 @@ function boot(): Boot {
   const loaded = persistence.loadGame();
   const notice =
     loaded.source === "backup"
-      ? "Son kayıt okunamadı; bir önceki hamleden devam ediliyor."
+      ? "noticeBackup"
       : loaded.source === "corrupt"
-        ? "Kayıtlı oyun okunamadı; yeni oyun başlatıldı."
+        ? "noticeCorrupt"
         : null;
   return {
     persistence,
@@ -69,7 +70,7 @@ export function useWordsGame() {
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
   const [records, setRecords] = useState<Records>(initial.records);
   const [settings, setSettings] = useState<Settings>(initial.settings);
-  const [notice, setNotice] = useState<string | null>(initial.notice);
+  const [notice, setNotice] = useState<MessageKey | null>(initial.notice);
   const [lastMove, setLastMove] = useState<LastMove | null>(null);
   const moveId = useRef(0);
 
@@ -153,7 +154,7 @@ export function useWordsGame() {
     setState(fresh);
     setMeta(EMPTY_META);
     setLastMove(null);
-    setNotice("Kayıtlı veriler silindi.");
+    setNotice("noticeErased");
   }, [persistence]);
 
   const best = meta.assisted ? records.best : Math.max(records.best, state.score);

@@ -6,6 +6,8 @@ import type { GameSnapshot, Puzzle } from "@/features/game/contracts";
 import { clearSelection, createInitialSnapshot, createSeededRandom, shuffleBoard, submitSelection, toggleWord } from "@/features/game/engine";
 import { checkCompatibility } from "@/lib/persistence/compatibility";
 import { parseStoredRecord } from "@/lib/persistence/record";
+import { baseScore } from "@/features/game/specialEnergy";
+import { wrongGuesses, type SpecialFinish } from "./specialFinish";
 import { feedbackMessage } from "./presentation";
 import { specialFinish, specialProgress, specialStart } from "@/lib/analytics/specialMode";
 import { persistSignedInSpecialResult } from "@/lib/results/remote";
@@ -77,7 +79,7 @@ function readGame(puzzle: Puzzle, mode: ChallengeMode, key: string): ChallengeSt
   } catch { return null; }
 }
 
-export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode: ChallengeMode; onFinish?: (points: number) => void }) {
+export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode: ChallengeMode; onFinish?: (result: SpecialFinish) => void }) {
   const key = `quadro:${mode}:v1:${puzzle.date}:${puzzle.id}:${puzzle.revision}`;
   const [game, setGame] = useState<ChallengeState | null>(null);
   const [message, setMessage] = useState("");
@@ -100,14 +102,15 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
     const remaining = mode === "bomb" ? bombTotals(game).remaining : game.snapshot.mistakesRemaining;
     if (onFinish && game.snapshot.status === "playing" && remaining > 0) specialStart(puzzle, mode, game.snapshot.attempts.length > 0);
     if (game.snapshot.status !== "playing" || remaining === 0) {
-      const base = game.snapshot.solvedGroupIds.length * 100;
-      const points = mode === "bomb" ? bombTotals(game).score : base + ladderTotals(game).bonus;
-      if (onFinish) specialFinish(puzzle, mode, game.snapshot, remaining, points);
+      const bonus = mode === "bomb" ? Math.max(0, bombTotals(game).score - game.snapshot.solvedGroupIds.length * 100) : ladderTotals(game).bonus;
+      const result: SpecialFinish = { won: game.snapshot.status === "won", mistakes: wrongGuesses(game.snapshot), bonus };
+      // Analitik ve hesap kaydı main'den; puan yeni kuralla (400 − 100 × hata) + mod bonusu (#172).
+      if (onFinish) specialFinish(puzzle, mode, game.snapshot, remaining, baseScore(result) + bonus);
       if (onFinish && submittedResult.current !== `${mode}:${puzzle.id}`) {
         submittedResult.current = `${mode}:${puzzle.id}`;
         persistSignedInSpecialResult(game.snapshot, { mode, bombId: game.bombId });
       }
-      onFinish?.(points);
+      onFinish?.(result);
     }
   }, [game, mode, onFinish, puzzle]);
 
@@ -149,9 +152,9 @@ export function ChallengeGame({ puzzle, mode, onFinish }: { puzzle: Puzzle; mode
     <div className={styles.heading}><span>QUADRO · {mode === "ladder" ? "ÇARPAN MERDİVENİ" : "BOMBA KART"}</span>
       <h1 id="challenge-title">{mode === "ladder" ? "Devam mı, kasa mı?" : "Bombayı doğru yerde kullan."}</h1>
       <p>{mode === "ladder" ? "Her doğru grup 100 puan × çarpan kazandırır. Kasaya alırsan çarpan sıfırlanır, yanlışta kasaya alınmayan puanlar silinir. Son grupta biriken puan otomatik kasaya girer." : "Bombalı kartı içeren doğru grup 200, diğer doğru gruplar 100 puan kazandırır. Bombalı yanlış tahmin iki hata hakkı götürür."}</p>
-      <p>{onFinish ? "Her doğru grup 100 temel puan verir;" : "Bugünün günlük bulmacasıyla oynarsın;"} dört hata hakkın var.{onFinish && (mode === "ladder" ? " Kasadaki temel puanın üzeri hedefe bonus ekler." : " Bombalı doğru grup 100 bonus puan kazandırır.")}</p><p>Puanlar yalnızca oyun içi skor içindir; parasal değeri veya nakit ödülü yoktur.</p></div>
+      <p>{onFinish ? "Kazanırsan temel skorun 400 − 100 × yanlış tahmindir;" : "Bugünün günlük bulmacasıyla oynarsın;"} dört hata hakkın var.{onFinish && (mode === "ladder" ? " Kasadaki puanın temelin üzerindeki kısmı mod bonusudur; enerji kazandırmaz." : " Bombalı doğru grubun ek 100 puanı mod bonusudur; enerji kazandırmaz.")}</p><p>Puanlar yalnızca oyun içi skor içindir; parasal değeri veya nakit ödülü yoktur.</p></div>
     <div className={styles.scoreboard}><div><span>{mode === "ladder" ? "KASADA" : "PUANIN"}</span><strong>{mode === "ladder" ? ladder.bank : bomb.score}</strong></div><div><span>KALAN HATA</span><strong>{remaining} / 4</strong></div></div>
-    {onFinish && <p>Hedefe yazılacak puan: <strong>{mode === "bomb" ? bomb.score : snapshot.solvedGroupIds.length * 100 + ladder.bonus}</strong>{mode === "ladder" && ladder.pot > 0 ? " (ortadaki puan kasaya alınca bonus olabilir)" : ""}</p>}
+    {onFinish && <p>Mod bonusu: <strong>{mode === "bomb" ? Math.max(0, bomb.score - snapshot.solvedGroupIds.length * 100) : ladder.bonus}</strong> · enerji vermez{mode === "ladder" && ladder.pot > 0 ? " (ortadaki puan kasaya alınca bonus olabilir)" : ""}</p>}
     {mode === "ladder" && <div className={styles.wager}><span>Ortadaki puan <strong>{ladder.pot}</strong> · Sonraki çarpan <strong>{ladder.multiplier}×</strong></span>
       {!finished && <button type="button" className="q-game-control" disabled={ladder.pot === 0} onClick={bankPot}>Kasaya al</button>}</div>}
     {storageError && <p role="alert">İlerleme kaydedilemedi. Bu sekme açıkken oynamaya devam edebilirsin.</p>}

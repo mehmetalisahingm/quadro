@@ -41,7 +41,7 @@ npm test
   - `…:game:v1:backup`: bir önceki iyi kayıt; ana kayıt bozulursa oradan devam edilir,
   - `quadro-words:game-meta:v1`: oyunun en uzun kelimesi ve kurtarma kullanıldı mı,
   - `quadro-words:records:v1`: desteksiz ve destekli rekor ayrı, oyun ve kelime sayısı,
-  - `quadro-words:settings:v1`: titreşim ve öğretici.
+  - `quadro-words:settings:v1`: titreşim, öğretici ve dil tercihi.
 - Motor sürümü değişirse eski oyun devam ettirilmez (rekorlar korunur).
 - Ayarlar → "Kayıtlı verileri sil" (onay adımlı) bu cihazdaki tüm Quadro Words verisini siler.
 - Kayıt mantığı `src/persistence/persistence.ts` içinde ve platformdan bağımsız;
@@ -56,6 +56,16 @@ npm test
   ileri almak çevrimdışı engellenemez; ödüller bu yüzden yalnız XP ve ücretsiz temadır.
 - Seri: her yedi günde bir dinlenme hakkı (en çok iki); kaçırılan gün haktan düşer.
 - Aynı hamle iki kez sayılmaz (`gameId` + `seq`). Bozuk kayıt reddedilir.
+
+## Arayüz dili (#216)
+
+- Metinler `src/i18n/tr.ts` (kaynak) ve `src/i18n/en.ts` içinde. Yeni metin önce `tr.ts`'e eklenir;
+  `en.ts`'te karşılığı yoksa derleme hata verir. Yer tutucu uyumunu `i18n.test.ts` denetler.
+- Ayarlar → Dil: cihaz dili, Türkçe, English. Cihaz dili Türkçe değilse arayüz İngilizce açılır.
+- Dil değişimi oyun durumuna dokunmaz; tercih ayar kaydında tutulur. Dil alanı olmayan eski
+  kayıtlar cihaz dilini kullanır.
+- Bu yalnız arayüzdür: oyundaki kelimeler Türkçe kalır. İngilizce sözlük ve dile göre ayrı skor
+  tabloları lisans kararından sonra gelir.
 
 ## Web önizlemesi (yalnız geliştirme)
 
@@ -97,7 +107,7 @@ Expo Go yerine **development build** ile çalışır.
 
 ## Sürüm notları
 
-- `expo` 58.0.25, `@expo/metro-runtime` 58.0.17, `expo-dev-client` 58.0.20 ve `expo-sqlite` 58.0.17 sabit: projede iki haftadan yeni paket
+- `expo` 58.0.25, `@expo/metro-runtime` 58.0.17, `expo-dev-client` 58.0.20, `expo-localization` 58.0.5 ve `expo-sqlite` 58.0.17 sabit: projede iki haftadan yeni paket
   sürümü kullanılmaz. `expo install --check` daha yeni bir yama önerirse bu kural gereği
   `package.json` içindeki `expo.install.exclude` ile atlanır; yükseltme ayrı bir PR'da yapılır.
 - `@expo/fingerprint`'in kullandığı minimatch için `overrides` ile 11.0.10 (kök projeyle aynı
