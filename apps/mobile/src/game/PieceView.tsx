@@ -1,6 +1,7 @@
 import type { Piece } from "@quadro/words-engine";
 import { StyleSheet, Text, View } from "react-native";
 
+import type { Translate } from "../i18n";
 import type { Palette } from "../theme";
 
 export function pieceSize(piece: Piece): { rows: number; cols: number } {
@@ -11,11 +12,11 @@ export function pieceSize(piece: Piece): { rows: number; cols: number } {
 }
 
 /** Okuma sırasındaki harfler ve şekil: ekran okuyucu etiketi için. */
-export function describePiece(piece: Piece): string {
+export function describePiece(piece: Piece, t: Translate, slot: number): string {
   const { rows, cols } = pieceSize(piece);
   const letters = piece.cells.map((c) => c.letter).join(" ");
-  const shape = piece.cells.length === 1 ? "tek harf" : rows === 1 ? "yatay" : cols === 1 ? "dikey" : "köşeli";
-  return `${letters}, ${shape}`;
+  const shape = piece.cells.length === 1 ? t("shapeSingle") : rows === 1 ? t("shapeHorizontal") : cols === 1 ? t("shapeVertical") : t("shapeCorner");
+  return t("pieceLabel", { n: slot + 1, letters, shape });
 }
 
 type Props = { piece: Piece; cell: number; gap: number; colors: Palette; dimmed?: boolean };

@@ -26,8 +26,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { radius, space, TOUCH_MIN } from "../design/tokens";
+import { createTranslator, LOCALE_PREFERENCES, resolveLocale, type LocalePreference, type Translate } from "../i18n";
+import { deviceLanguage } from "../i18n/device";
+import { shareMessage } from "../i18n/share";
 import { palette, type Palette } from "../theme";
-import { shareText } from "../persistence/persistence";
 import { describePiece, pieceSize, PieceView } from "./PieceView";
 import { useWordsGame } from "./useWordsGame";
 
@@ -68,6 +70,11 @@ export function GameScreen() {
   const [dragSlot, setDragSlot] = useState<number | null>(null);
   const [panel, setPanel] = useState<"closed" | "open" | "confirm-new" | "confirm-erase">("closed");
   const haptics = settings.haptics;
+  const t = createTranslator(resolveLocale(settings.locale, deviceLanguage()));
+  const nextLocale = (current: LocalePreference): LocalePreference =>
+    LOCALE_PREFERENCES[(LOCALE_PREFERENCES.indexOf(current) + 1) % LOCALE_PREFERENCES.length]!;
+  const localeName = (value: LocalePreference) =>
+    value === "system" ? t("languageSystem") : value === "tr" ? t("languageTr") : t("languageEn");
   const tutorial = !settings.tutorialSeen;
   const dismissTutorial = () => {
     if (!settings.tutorialSeen) updateSettings({ tutorialSeen: true });
@@ -115,9 +122,9 @@ export function GameScreen() {
     dismissTutorial();
     buzz(result.words.length > 0 ? "clear" : "place");
     if (result.words.length > 0) {
-      AccessibilityInfo.announceForAccessibility(`${result.words.map((w) => w.word).join(", ")} silindi, ${result.points} puan.`);
+      AccessibilityInfo.announceForAccessibility(t("announceCleared", { words: result.words.map((w) => w.word).join(", "), points: result.points }));
     }
-    if (result.over) AccessibilityInfo.announceForAccessibility("Oyun bitti. Hiçbir parça sığmıyor.");
+    if (result.over) AccessibilityInfo.announceForAccessibility(t("announceOver"));
     return true;
   };
 
@@ -213,15 +220,15 @@ export function GameScreen() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
       <View style={styles.header}>
         <View>
-          <Text style={[styles.brand, { color: colors.ink }]}>QUADRO WORDS</Text>
-          <Text style={[styles.small, { color: colors.muted }]}>Rekor {best}</Text>
+          <Text style={[styles.brand, { color: colors.ink }]}>{t("brand")}</Text>
+          <Text style={[styles.small, { color: colors.muted }]}>{t("bestLabel", { best })}</Text>
         </View>
-        <View style={styles.scoreBox} accessibilityLabel={`Puan ${state.score}`}>
+        <View style={styles.scoreBox} accessibilityLabel={t("scoreLabel", { score: state.score })}>
           <Text style={[styles.score, { color: colors.ink }]}>{state.score}</Text>
           {lastMove && lastMove.result.points > 0 ? (
             <Animated.Text key={lastMove.id} entering={FadeInUp.duration(220)} exiting={FadeOut} style={[styles.gain, { color: colors.accent }]}>
               +{lastMove.result.points}
-              {lastWords.length > 1 ? ` · ${lastWords.length} kelime` : ""}
+              {lastWords.length > 1 ? ` · ${t("gainWords", { count: lastWords.length })}` : ""}
             </Animated.Text>
           ) : null}
         </View>
@@ -232,15 +239,15 @@ export function GameScreen() {
           style={[styles.toggle, { borderColor: colors.line }]}
           hitSlop={8}
         >
-          <Text style={[styles.small, { color: colors.ink }]}>Ayarlar</Text>
+          <Text style={[styles.small, { color: colors.ink }]}>{t("settings")}</Text>
         </Pressable>
       </View>
 
       <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
-        {notice ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
+        {(notice ? t(notice) : null) ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
       </Text>
 
-      <View ref={boardRef} onLayout={measureBoard} style={[styles.board, { gap: GAP }]} accessibilityLabel={`${size} satır ${size} sütunluk tahta`}>
+      <View ref={boardRef} onLayout={measureBoard} style={[styles.board, { gap: GAP }]} accessibilityLabel={t("boardLabel", { size })}>
         {state.board.map((row, r) => (
           <View key={r} style={[styles.row, { gap: GAP }]}>
             {row.map((letter, c) => {
@@ -251,7 +258,7 @@ export function GameScreen() {
                 <Pressable
                   key={c}
                   onPress={() => (selected !== null ? (place(selected, r, c) ? undefined : buzz("fail")) : undefined)}
-                  accessibilityLabel={`Satır ${r + 1}, sütun ${c + 1}, ${letter ?? "boş"}${placeable ? ", seçili parça buraya konabilir" : ""}`}
+                  accessibilityLabel={`${t("cellLabel", { row: r + 1, col: c + 1, content: letter ?? t("cellEmpty") })}${placeable ? t("cellPlaceable") : ""}`}
                   style={[
                     styles.cell,
                     {
@@ -291,6 +298,7 @@ export function GameScreen() {
             trayCell={trayCell}
             trayGap={trayGap}
             colors={colors}
+            t={t}
             selected={selected === slot}
             hidden={dragSlot === slot}
             ghostSlot={ghostSlot}
@@ -312,11 +320,10 @@ export function GameScreen() {
       {tutorial && !state.over && panel === "closed" ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityLiveRegion="polite">
           <Text style={[styles.cardText, { color: colors.ink }]}>
-            Bir parçayı sürükleyip tahtaya bırak. Yan yana ya da alt alta 4 harflik bir kelime kurunca kelime silinir. Dokunarak da
-            seçip yerleştirebilirsin.
+            {t("tutorial", { min: state.config.minWordLength })}
           </Text>
           <Pressable onPress={dismissTutorial} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
-            <Text style={[styles.buttonText, { color: colors.canvas }]}>Anladım</Text>
+            <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("gotIt")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -325,40 +332,49 @@ export function GameScreen() {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
           {panel === "open" ? (
             <>
-              <Text style={[styles.overTitle, { color: colors.ink }]}>Ayarlar</Text>
+              <Text style={[styles.overTitle, { color: colors.ink }]}>{t("settings")}</Text>
               <Pressable
                 onPress={() => updateSettings({ haptics: !haptics })}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: haptics }}
-                accessibilityLabel="Titreşim"
+                accessibilityLabel={t("haptics")}
                 style={styles.settingRow}
               >
-                <Text style={[styles.cardText, { color: colors.ink }]}>Titreşim</Text>
-                <Text style={[styles.cardText, { color: colors.accent, fontWeight: "700" }]}>{haptics ? "Açık" : "Kapalı"}</Text>
+                <Text style={[styles.cardText, { color: colors.ink }]}>{t("haptics")}</Text>
+                <Text style={[styles.cardText, { color: colors.accent, fontWeight: "700" }]}>{haptics ? t("on") : t("off")}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => updateSettings({ locale: nextLocale(settings.locale) })}
+                accessibilityRole="button"
+                accessibilityLabel={`${t("language")}: ${localeName(settings.locale)}`}
+                style={styles.settingRow}
+              >
+                <Text style={[styles.cardText, { color: colors.ink }]}>{t("language")}</Text>
+                <Text style={[styles.cardText, { color: colors.accent, fontWeight: "700" }]}>{localeName(settings.locale)}</Text>
               </Pressable>
               <Text style={[styles.small, { color: colors.muted }]}>
-                Rekor {records.best} · {records.games} oyun · {records.words} kelime
-                {records.longestWord > 0 ? ` · en uzun ${records.longestWord} harf` : ""}
+                {t("stats", { best: records.best, games: records.games, words: records.words })}
+                {records.longestWord > 0 ? t("statsLongest", { length: records.longestWord }) : ""}
               </Text>
               <View style={styles.actions}>
                 <Pressable onPress={() => setPanel("confirm-new")} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
-                  <Text style={[styles.buttonText, { color: colors.ink }]}>Yeni oyun</Text>
+                  <Text style={[styles.buttonText, { color: colors.ink }]}>{t("newGame")}</Text>
                 </Pressable>
                 <Pressable onPress={() => setPanel("confirm-erase")} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
-                  <Text style={[styles.buttonText, { color: colors.ink }]}>Kayıtlı verileri sil</Text>
+                  <Text style={[styles.buttonText, { color: colors.ink }]}>{t("eraseData")}</Text>
                 </Pressable>
               </View>
               <Pressable onPress={() => setPanel("closed")} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
-                <Text style={[styles.buttonText, { color: colors.canvas }]}>Kapat</Text>
+                <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("close")}</Text>
               </Pressable>
             </>
           ) : (
             <>
-              <Text style={[styles.overTitle, { color: colors.ink }]}>{panel === "confirm-new" ? "Yeni oyun başlasın mı?" : "Veriler silinsin mi?"}</Text>
+              <Text style={[styles.overTitle, { color: colors.ink }]}>{panel === "confirm-new" ? t("confirmNewTitle") : t("confirmEraseTitle")}</Text>
               <Text style={[styles.cardText, { color: colors.muted }]}>
                 {panel === "confirm-new"
-                  ? `Bu oyun ${state.score} puanla bitirilecek ve skoru rekorlarına işlenecek.`
-                  : "Kayıtlı oyun, rekorlar, istatistikler ve ayarlar bu cihazdan silinecek. Bu işlem geri alınamaz."}
+                  ? t("confirmNewBody", { score: state.score })
+                  : t("confirmEraseBody")}
               </Text>
               <View style={styles.actions}>
                 <Pressable
@@ -370,10 +386,10 @@ export function GameScreen() {
                   accessibilityRole="button"
                   style={[styles.button, { backgroundColor: colors.ink }]}
                 >
-                  <Text style={[styles.buttonText, { color: colors.canvas }]}>{panel === "confirm-new" ? "Yeni oyun" : "Sil"}</Text>
+                  <Text style={[styles.buttonText, { color: colors.canvas }]}>{panel === "confirm-new" ? t("newGame") : t("erase")}</Text>
                 </Pressable>
                 <Pressable onPress={() => setPanel("open")} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
-                  <Text style={[styles.buttonText, { color: colors.ink }]}>Vazgeç</Text>
+                  <Text style={[styles.buttonText, { color: colors.ink }]}>{t("cancel")}</Text>
                 </Pressable>
               </View>
             </>
@@ -383,23 +399,23 @@ export function GameScreen() {
 
       {state.over && panel === "closed" ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
-          <Text style={[styles.overTitle, { color: colors.ink }]}>Oyun bitti</Text>
+          <Text style={[styles.overTitle, { color: colors.ink }]}>{t("overTitle")}</Text>
           <Text style={[styles.cardText, { color: colors.muted }]}>
-            Hiçbir parça sığmıyor. Puan {state.score} · {state.wordCount} kelime · rekor {best}
-            {records.bestAssisted > 0 ? ` · destekli rekor ${records.bestAssisted}` : ""}
+            {t("overBody", { score: state.score, words: state.wordCount, best })}
+            {records.bestAssisted > 0 ? t("overAssisted", { best: records.bestAssisted }) : ""}
           </Text>
           <View style={styles.actions}>
             <Pressable onPress={restart} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
-              <Text style={[styles.buttonText, { color: colors.canvas }]}>Yeniden oyna</Text>
+              <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("playAgain")}</Text>
             </Pressable>
             <Pressable
               onPress={() => {
-                Share.share({ message: shareText(state.score, state.wordCount, meta.longestWord) }).catch(() => undefined);
+                Share.share({ message: shareMessage(t, state.score, state.wordCount, meta.longestWord) }).catch(() => undefined);
               }}
               accessibilityRole="button"
               style={[styles.button, styles.outline, { borderColor: colors.ink }]}
             >
-              <Text style={[styles.buttonText, { color: colors.ink }]}>Sonucu paylaş</Text>
+              <Text style={[styles.buttonText, { color: colors.ink }]}>{t("share")}</Text>
             </Pressable>
           </View>
         </View>
@@ -431,6 +447,7 @@ type TraySlotProps = {
   trayCell: number;
   trayGap: number;
   colors: Palette;
+  t: Translate;
   selected: boolean;
   hidden: boolean;
   ghostSlot: number | null;
@@ -439,7 +456,7 @@ type TraySlotProps = {
   drag: DragBindings;
 };
 
-function TraySlot({ piece, slot, cell, slotSize, trayCell, trayGap, colors, selected, hidden, setRef, onSelect, drag }: TraySlotProps) {
+function TraySlot({ piece, slot, cell, slotSize, trayCell, trayGap, colors, t, selected, hidden, setRef, onSelect, drag }: TraySlotProps) {
   const { rows, cols } = pieceSize(piece);
   const width = cols * drag.step - GAP;
   const height = rows * drag.step - GAP;
@@ -483,8 +500,8 @@ function TraySlot({ piece, slot, cell, slotSize, trayCell, trayGap, colors, sele
         ref={setRef}
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`Parça ${slot + 1}: ${describePiece(piece)}`}
-        accessibilityHint="Seçmek için iki kez dokun, sonra tahtada bir hücre seç."
+        accessibilityLabel={describePiece(piece, t, slot)}
+        accessibilityHint={t("pieceHint")}
         accessibilityState={{ selected }}
         accessibilityActions={[{ name: "activate" }]}
         onAccessibilityAction={(event) => {

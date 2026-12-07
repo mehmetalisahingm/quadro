@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Position } from "./board";
-import { applyMove, createGame, hasAnyLegalPlacement, legalPlacements, type GameState, type Move } from "./game";
+import { applyMove, createGame, hasAnyLegalPlacement, legalPlacements, rescue, type GameState } from "./game";
 import { createRandom, seedFromString } from "./random";
-import { parseState, replay, serializeState } from "./replay";
+import { parseState, replay, serializeState, type ReplayAction } from "./replay";
 import { scoreWords, type Dictionary } from "./words";
 
 /**
@@ -23,17 +23,40 @@ function filled(state: GameState): number {
   return state.board.reduce((total, row) => total + row.filter((c) => c !== null).length, 0);
 }
 
-type Stats = { games: number; moves: number; words: number; endedByGameOver: number; maxScore: number };
+type Stats = { games: number; moves: number; words: number; endedByGameOver: number; maxScore: number; rescues: number; rescuedCells: number };
 
 function playOne(seed: number, stats: Stats): void {
   const bot = createRandom(seed ^ 0x5bd1e995);
   let state = createGame({ seed });
-  const moves: Move[] = [];
+  const moves: ReplayAction[] = [];
+  let playedMoves = 0;
 
   expect(state.tray).toHaveLength(state.config.trayCapacity);
   expect(state.over).toBe(!hasAnyLegalPlacement(state));
 
-  while (!state.over && moves.length < MAX_MOVES) {
+  while (playedMoves < MAX_MOVES) {
+    if (state.over) {
+      if (state.rescueUsed) break;
+      // Kurtarma: en az bir hücre silinir, puan değişmez, sonra kesin yasal hamle vardır.
+      const before = state;
+      const rescued = rescue(before);
+      if (!rescued.ok) throw new Error(`seed ${seed}: kurtarma reddedildi (${rescued.reason})`);
+      expect(rescued.cleared.length).toBeGreaterThan(0);
+      for (const p of rescued.cleared) {
+        expect(before.board[p.row]![p.col]).not.toBeNull();
+        expect(rescued.state.board[p.row]![p.col]).toBeNull();
+      }
+      expect(filled(rescued.state)).toBe(filled(before) - rescued.cleared.length);
+      expect(rescued.state.score).toBe(before.score);
+      expect(rescued.state).toMatchObject({ over: false, rescueUsed: true, assisted: true });
+      expect(legalPlacements(rescued.state, rescued.slot)).toContainEqual(rescued.at);
+      expect(rescue(rescued.state)).toEqual({ ok: false, reason: "not-over" });
+      moves.push({ rescue: true });
+      stats.rescues++;
+      stats.rescuedCells += rescued.cleared.length;
+      state = rescued.state;
+      continue;
+    }
     const options = state.tray.flatMap((_, slot) => legalPlacements(state, slot).map((p) => ({ slot, ...p })));
     expect(options.length).toBeGreaterThan(0);
     const move = options[Math.floor(bot() * options.length)]!;
@@ -43,7 +66,7 @@ function playOne(seed: number, stats: Stats): void {
     const { state: next, result } = outcome;
 
     // Girdi durumu değişmemiş olmalı.
-    expect(before.moveCount).toBe(moves.length);
+    expect(before.moveCount).toBe(playedMoves);
 
     // Tahta: boyut sabit, her hücre boş ya da tek harf.
     expect(next.board).toHaveLength(next.config.boardSize);
@@ -86,6 +109,7 @@ function playOne(seed: number, stats: Stats): void {
     expect(result.over).toBe(next.over);
 
     moves.push(move);
+    playedMoves++;
     stats.words += result.words.length;
     state = next;
   }
@@ -97,19 +121,20 @@ function playOne(seed: number, stats: Stats): void {
   expect(parseState(serializeState(state))).toEqual(state);
 
   stats.games++;
-  stats.moves += moves.length;
+  stats.moves += playedMoves;
   if (state.over) stats.endedByGameOver++;
   stats.maxScore = Math.max(stats.maxScore, state.score);
 }
 
 describe(`${SEEDS} tohumla değişmezler`, () => {
   it("her hamlede tahta, puan, tepsi ve oyun sonu tutarlı; replay birebir", () => {
-    const stats: Stats = { games: 0, moves: 0, words: 0, endedByGameOver: 0, maxScore: 0 };
+    const stats: Stats = { games: 0, moves: 0, words: 0, endedByGameOver: 0, maxScore: 0, rescues: 0, rescuedCells: 0 };
     for (let seed = 1; seed <= SEEDS; seed++) playOne(seed, stats);
     expect(stats.games).toBe(SEEDS);
     // Testin gerçekten silme yolunu çalıştırdığını ve oyunların bittiğini doğrula.
     expect(stats.words).toBeGreaterThan(SEEDS);
     expect(stats.endedByGameOver).toBeGreaterThan(SEEDS / 2);
-    console.info(`[invariants] ${stats.games} oyun, ${stats.moves} hamle, ${stats.words} kelime, ${stats.endedByGameOver} oyun sonu, en yüksek skor ${stats.maxScore}`);
-  }, 120_000);
+    expect(stats.rescues).toBeGreaterThan(SEEDS / 2);
+    console.info(`[invariants] ${stats.games} oyun, ${stats.moves} hamle, ${stats.words} kelime, ${stats.endedByGameOver} oyun sonu, en yüksek skor ${stats.maxScore}, ${stats.rescues} kurtarma (ortalama ${(stats.rescuedCells / Math.max(1, stats.rescues)).toFixed(2)} hücre)`);
+  }, 300_000); // Yüklü yerel makinede iki dakikayı aşabilir; CI daha hızlı.
 });
