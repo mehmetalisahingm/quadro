@@ -15,7 +15,7 @@ export const tr = {
   cellPlaceable: ", seçili parça buraya konabilir",
   announceCleared: "{words} silindi, {points} puan.",
   announceOver: "Oyun bitti. Hiçbir parça sığmıyor.",
-  tutorial: "Bir parçayı sürükleyip tahtaya bırak. Yan yana ya da alt alta en az {min} harflik bir kelime kurunca kelime silinir. Dokunarak da seçip yerleştirebilirsin.",
+  tutorial: "Bir parçayı sürükleyip tahtaya bırak. Parçayı tahtadaki harflerle birleştirip yan yana ya da alt alta en az {min} harflik bir kelime kurunca kelime silinir. Dokunarak da seçip yerleştirebilirsin.",
   gotIt: "Anladım",
   haptics: "Titreşim",
   on: "Açık",

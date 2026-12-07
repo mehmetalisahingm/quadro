@@ -6,6 +6,7 @@
  * - V2 Aynı doğrultuda birden fazla aday: birbiriyle çakışmayan kelimelerin hepsi silinir;
  *   çakışanlardan uzun olan, eşitlikte başlangıç koordinatı küçük olan kazanır.
  * - V3 Çoklu kelime bonusu: hamlede n kelime silinirse toplam puan × (1 + comboStep × (n − 1)).
+ * - V4 Kelime en az bir eski harf içerir (requireBoardLetter): parça tek başına kelime silemez.
  */
 export type Direction = "horizontal" | "vertical";
 
@@ -15,6 +16,12 @@ export type EngineConfig = {
   /** Silinmek için gereken en kısa kelime. Sahip kararı (5 Aralık 2026): 3. */
   readonly minWordLength: number;
   readonly directions: readonly Direction[];
+  /**
+   * Kelime tahtadaki en az bir eski harfi de kullanmalı (V4). Yalnız yeni konan parçadan oluşan kelime
+   * ("KAN" parçası) silinmez; oyuncu kelimeyi tahtadaki harflerle kurar. Eski kayıtlarda alan yoktur ve
+   * kural kapalı sayılır: süren oyunlar eski kuralla biter.
+   */
+  readonly requireBoardLetter?: boolean;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -26,6 +33,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
   trayCapacity: 3,
   minWordLength: 3,
   directions: ["horizontal", "vertical"],
+  requireBoardLetter: true,
   lengthFactor: 10,
   comboStep: 0.5,
 };
