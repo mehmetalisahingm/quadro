@@ -9,8 +9,9 @@ import { randomStep } from "./random";
  * 1. **Tamamlama** (`completeRate` olasılıkla): tahtadaki dolu bir dizinin (yatay ya da dikey) bir kelimenin
  *    başı ya da sonu olduğu yerler aranır. Eksik kısım 1–4 harfse, gereken hücreler boşsa, o harflerden düz
  *    bir parça verilir: KANA + L, ya da _ERS → D.
- * 2. **Kesit**: sözlükten bir kelime seçilir ve şekle uygun bir parçası kesilir (düz şekillerde art arda harfler).
- *    Böylece tepsideki parçalar birbirini tamamlayan hecelerden oluşur.
+ * 2. **Eş** (`partnerRate` olasılıkla): tepsideki düz bir parça bir kelimenin başı ya da sonuysa eksik kısmı
+ *    verilir (KAR → DEŞ). Tepsideki parçalar birbirini tamamlar.
+ * 3. **Kesit**: sözlükten bir kelime seçilir; parça kelimenin başı, sonu ya da tamamıdır (ortadan kesilmez).
  *
  * Saf ve belirlenimcidir: aynı (rng, bağlam) aynı parçayı verir. Sözlük üreticiye bir kez verilir; motor
  * sözlüğün içini bilmez.
@@ -20,6 +21,8 @@ export type WordSourceOptions = {
   readonly completeRate?: number;
   /** Köşeli ve kare şekillerin kesit içindeki payı (0–1). */
   readonly bentRate?: number;
+  /** Tamamlama olmadığında tepsideki parçanın devamını verme olasılığı (0–1). */
+  readonly partnerRate?: number;
 };
 
 type Line = { cells: { row: number; col: number }[]; vertical: boolean };
@@ -73,7 +76,8 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
   // Sonla eşleşme için ters çevrilmiş kelimeler (harf dizisi olarak; İ, Ş gibi harfler tek kod noktası).
   const reversed = words.map((w) => [...w].reverse().join("")).sort();
   const completeRate = options.completeRate ?? 0.5;
-  const bentRate = options.bentRate ?? 0.2;
+  const bentRate = options.bentRate ?? 0.15;
+  const partnerRate = options.partnerRate ?? 0.5;
 
   function completions(board: readonly (readonly (string | null)[])[], minLength: number): Completion[] {
     const found: Completion[] = [];
@@ -151,10 +155,41 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
       shape = dir.value < 0.5 ? STRAIGHT[len.item]!.h : STRAIGHT[len.item]!.v;
     }
     const size = SHAPES[shape].length;
-    const offset = next(state);
-    state = offset.rng;
-    const start = Math.floor(offset.value * (letters.length - size + 1));
+    // Kelimenin ortasından kesilen parça ("RDEŞ") oyuncuya anlamsız gelir: yalnız baş, son ya da kelimenin tamamı.
+    const side = next(state);
+    state = side.rng;
+    const start = side.value < 0.55 ? 0 : letters.length - size;
     return { piece: makePiece(id, shape, letters.slice(start, start + size)), rng: state };
+  }
+
+  /**
+   * Tepsideki düz bir parçanın devamı: parça bir kelimenin başıysa sonunu, sonuysa başını verir (KAR → DEŞ,
+   * DEŞ → KAR). Böylece tepsideki parçalar birbirini tamamlar.
+   */
+  function partner(rng: number, id: number, tray: readonly Piece[], minLength: number): { piece: Piece; rng: number } | null {
+    const options: { letters: string[]; vertical: boolean; total: number }[] = [];
+    for (const p of tray) {
+      const straight = p.cells.every((c) => c.dr === 0) || p.cells.every((c) => c.dc === 0);
+      if (!straight) continue;
+      const vertical = p.cells.length > 1 && p.cells.every((c) => c.dc === 0);
+      const text = p.cells.map((c) => c.letter).join("");
+      const n = [...text].length;
+      const [lo, hi] = prefixRange(words, text);
+      for (let w = lo; w < hi && w < lo + 200; w++) {
+        const rest = [...words[w]!].slice(n);
+        if (rest.length >= 1 && rest.length <= 4 && n + rest.length >= minLength) options.push({ letters: rest, vertical, total: n + rest.length });
+      }
+      const [rlo, rhi] = prefixRange(reversed, [...text].reverse().join(""));
+      for (let w = rlo; w < rhi && w < rlo + 200; w++) {
+        const rest = [...reversed[w]!].slice(n).reverse();
+        if (rest.length >= 1 && rest.length <= 4 && n + rest.length >= minLength) options.push({ letters: rest, vertical, total: n + rest.length });
+      }
+    }
+    if (options.length === 0) return null;
+    const weighted = options.flatMap((o) => Array<(typeof options)[number]>(o.total).fill(o));
+    const chosen = pick(rng, weighted);
+    const shape = chosen.item.vertical ? STRAIGHT[chosen.item.letters.length]!.v : STRAIGHT[chosen.item.letters.length]!.h;
+    return { piece: makePiece(id, shape, chosen.item.letters), rng: chosen.rng };
   }
 
   return (rng, context) => {
@@ -173,6 +208,14 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
           const shape = chosen.item.vertical ? STRAIGHT[letters.length]!.v : STRAIGHT[letters.length]!.h;
           return { piece: makePiece(context.id, shape, letters), rng: state };
         }
+      }
+    }
+    if (context.tray && context.tray.length > 0) {
+      const roll = next(state);
+      state = roll.rng;
+      if (roll.value < partnerRate) {
+        const made = partner(state, context.id, context.tray, context.minWordLength ?? 3);
+        if (made) return made;
       }
     }
     return fragment(state, context.id);

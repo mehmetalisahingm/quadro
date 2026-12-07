@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createTrieDictionary } from "./dictionary";
 import { createGame } from "./game";
-import { naivePieceSource, SHAPES } from "./pieces";
+import { makePiece, naivePieceSource, SHAPES } from "./pieces";
 import { greedyPolicy } from "./sim/policies";
 import { playGame, summarize } from "./sim/simulate";
 import { createWordSource } from "./wordSource";
@@ -43,7 +43,7 @@ describe("kelime üreticisi", () => {
     expect(letters(drawn.piece)).not.toBe("L");
   });
 
-  it("kesit parçalar sözlükteki bir kelimenin art arda harfleridir", () => {
+  it("kesit parçalar bir kelimenin başı, sonu ya da tamamıdır; ortadan kesilmez", () => {
     const source = createWordSource(WORDS, { bentRate: 0 });
     let rng = 1;
     for (let id = 1; id <= 200; id++) {
@@ -51,8 +51,18 @@ describe("kelime üreticisi", () => {
       rng = drawn.rng;
       const text = letters(drawn.piece);
       expect(drawn.piece.cells).toHaveLength(SHAPES[drawn.piece.shape].length);
-      expect(WORDS.some((w) => w.includes(text))).toBe(true);
+      expect(WORDS.some((w) => w.startsWith(text) || w.endsWith(text))).toBe(true);
     }
+  });
+
+  it("tepsideki parçanın devamını verir: KAR → DEŞ, DEŞ → KAR", () => {
+    const source = createWordSource(["KARDEŞ", "MASA"], { completeRate: 0, partnerRate: 1 });
+    const kar = source(11, { id: 2, moveCount: 1, tray: [makePiece(1, "h3", ["K", "A", "R"])], minWordLength: 3 });
+    expect(letters(kar.piece)).toBe("DEŞ");
+    expect(kar.piece.shape).toBe("h3");
+    const des = source(11, { id: 2, moveCount: 1, tray: [makePiece(1, "v3", ["D", "E", "Ş"])], minWordLength: 3 });
+    expect(letters(des.piece)).toBe("KAR");
+    expect(des.piece.shape).toBe("v3");
   });
 
   it("motorla oynanabilir: oyun başlar ve tepsi dolar", () => {
