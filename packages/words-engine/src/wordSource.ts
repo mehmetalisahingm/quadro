@@ -11,7 +11,8 @@ import { randomStep } from "./random";
  *    bir parça verilir: KANA + L, ya da _ERS → D.
  * 2. **Eş** (`partnerRate` olasılıkla): tepsideki düz bir parça bir kelimenin başı ya da sonuysa eksik kısmı
  *    verilir (KAR → DEŞ). Tepsideki parçalar birbirini tamamlar.
- * 3. **Kesit**: sözlükten bir kelime seçilir; parça kelimenin başı, sonu ya da tamamıdır (ortadan kesilmez).
+ * 3. **Kesit**: sözlükten bir kelime seçilir; parça kelimenin başı ya da sonudur. Ortadan kesilmez, kelimenin
+ *    tamamı da olmaz (tam kelime konduğu anda kendiliğinden silinirdi).
  *
  * Saf ve belirlenimcidir: aynı (rng, bağlam) aynı parçayı verir. Sözlük üreticiye bir kez verilir; motor
  * sözlüğün içini bilmez.
@@ -132,20 +133,41 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
     return found;
   }
 
-  function fragment(rng: number, id: number): { piece: Piece; rng: number } {
+  const wordSet = new Set(words);
+  /** Düz parça tek başına sözlükte bir kelimeyse konduğu anda silinir: böyle parça verilmez. */
+  const selfClears = (piece: Piece, minLength: number) => {
+    const straight = piece.cells.every((c) => c.dr === 0) || piece.cells.every((c) => c.dc === 0);
+    const text = piece.cells.map((c) => c.letter).join("");
+    return straight && piece.cells.length >= minLength && wordSet.has(text);
+  };
+
+  function fragment(rng: number, id: number, minLength: number): { piece: Piece; rng: number } {
+    let state = rng;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const made = cut(state, id, minLength);
+      state = made.rng;
+      if (!selfClears(made.piece, minLength)) return made;
+    }
+    // Altı denemede uygun parça çıkmazsa (çok küçük sözlük) son kesit verilir; oyun takılmaz.
+    return cut(state, id, minLength);
+  }
+
+  function cut(rng: number, id: number, minLength: number): { piece: Piece; rng: number } {
     let state = rng;
     const bent = next(state);
     state = bent.rng;
     const wordPick = pick(state, words);
     state = wordPick.rng;
     const letters = [...wordPick.item];
+    // Parça kelimenin tamamı olmaz: tam kelime konduğu anda kendiliğinden silinir ve bedava puan olur.
+    const maxSize = letters.length >= minLength ? letters.length - 1 : letters.length;
     let shape: ShapeId;
-    if (bent.value < bentRate && letters.length >= 3) {
-      const s = pick(state, letters.length >= 4 ? BENT : BENT.filter((b) => b !== "square"));
+    if (bent.value < bentRate && maxSize >= 3) {
+      const s = pick(state, maxSize >= 4 ? BENT : BENT.filter((b) => b !== "square"));
       shape = s.item;
       state = s.rng;
     } else {
-      const lengths = [1, 2, 3, 4].filter((n) => n <= letters.length);
+      const lengths = [1, 2, 3, 4].filter((n) => n <= maxSize);
       // Kısa parçalar daha sık: 1 → 1, 2 → 3, 3 → 3, 4 → 1 ağırlık.
       const weighted = lengths.flatMap((n) => Array<number>(n === 2 || n === 3 ? 3 : 1).fill(n));
       const len = pick(state, weighted);
@@ -218,6 +240,6 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
         if (made) return made;
       }
     }
-    return fragment(state, context.id);
+    return fragment(state, context.id, context.minWordLength ?? 3);
   };
 }

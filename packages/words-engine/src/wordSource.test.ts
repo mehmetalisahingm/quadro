@@ -43,15 +43,16 @@ describe("kelime üreticisi", () => {
     expect(letters(drawn.piece)).not.toBe("L");
   });
 
-  it("kesit parçalar bir kelimenin başı, sonu ya da tamamıdır; ortadan kesilmez", () => {
+  it("kesit parçalar bir kelimenin başı ya da sonudur; ortadan kesilmez, tam kelime olmaz", () => {
     const source = createWordSource(WORDS, { bentRate: 0 });
     let rng = 1;
     for (let id = 1; id <= 200; id++) {
-      const drawn = source(rng, { id, moveCount: 0 });
+      const drawn = source(rng, { id, moveCount: 0, minWordLength: 3 });
       rng = drawn.rng;
       const text = letters(drawn.piece);
       expect(drawn.piece.cells).toHaveLength(SHAPES[drawn.piece.shape].length);
       expect(WORDS.some((w) => w.startsWith(text) || w.endsWith(text))).toBe(true);
+      expect(WORDS.includes(text)).toBe(false);
     }
   });
 
