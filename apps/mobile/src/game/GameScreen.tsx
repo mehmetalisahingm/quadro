@@ -25,9 +25,12 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { createTranslator, LOCALE_PREFERENCES, resolveLocale, type LocalePreference, type Translate } from "../i18n";
+import { createTranslator, LOCALE_PREFERENCES, resolveLocale, type LocalePreference, type MessageKey, type Translate } from "../i18n";
 import { deviceLanguage } from "../i18n/device";
 import { shareMessage } from "../i18n/share";
+import type { Metric, Period } from "../progress/missions";
+import type { MissionStatus } from "../progress/progress";
+import type { ProgressSummary } from "../progress/session";
 import { palette, type Palette } from "../theme";
 import { describePiece, pieceSize, PieceView } from "./PieceView";
 import { useWordsGame } from "./useWordsGame";
@@ -59,7 +62,7 @@ function useLayout(boardSize: number) {
 export function GameScreen() {
   const colors = palette(useColorScheme());
   const reduceMotion = useReducedMotion();
-  const { state, meta, best, records, settings, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, canPlaceAt } = useWordsGame();
+  const { state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, canPlaceAt } = useWordsGame();
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
   const step = cell + GAP;
@@ -238,7 +241,9 @@ export function GameScreen() {
           style={[styles.toggle, { borderColor: colors.line }]}
           hitSlop={8}
         >
-          <Text style={[styles.small, { color: colors.ink }]}>{t("settings")}</Text>
+          <Text style={[styles.small, { color: colors.ink }]}>
+            {progress.claimable > 0 ? t("settingsBadge", { count: progress.claimable }) : t("settings")}
+          </Text>
         </Pressable>
       </View>
 
@@ -354,6 +359,7 @@ export function GameScreen() {
                 {t("stats", { best: records.best, games: records.games, words: records.words })}
                 {records.longestWord > 0 ? t("statsLongest", { length: records.longestWord }) : ""}
               </Text>
+              <ProgressSection progress={progress} t={t} colors={colors} onClaim={claim} />
               <View style={styles.actions}>
                 <Pressable onPress={() => setPanel("confirm-new")} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
                   <Text style={[styles.buttonText, { color: colors.ink }]}>{t("newGame")}</Text>
@@ -522,7 +528,68 @@ function TraySlot({ piece, slot, cell, slotSize, trayCell, trayGap, colors, t, s
   );
 }
 
+const MISSION_TEXT: Readonly<Record<Metric, MessageKey>> = {
+  moves: "missionMoves",
+  words: "missionWords",
+  longWords: "missionLongWords",
+  score: "missionScore",
+  games: "missionGames",
+};
+
+/** Seviye, sezon ve görevler (#217). Ödül yalnız XP; satın alma ya da reklam yok. */
+function ProgressSection({
+  progress,
+  t,
+  colors,
+  onClaim,
+}: {
+  progress: ProgressSummary;
+  t: Translate;
+  colors: Palette;
+  onClaim: (period: Period, id: string) => void;
+}) {
+  const row = (period: Period, m: MissionStatus) => {
+    const label = t(MISSION_TEXT[m.metric], { target: m.target, count: m.target });
+    return (
+      <View key={m.id} style={styles.settingRow}>
+        <Text style={[styles.cardText, styles.missionText, { color: colors.ink }]}>{label}</Text>
+        {m.done && !m.claimed ? (
+          <Pressable
+            onPress={() => onClaim(period, m.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${label}: ${t("claim", { xp: m.xp })}`}
+            style={[styles.button, styles.claim, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("claim", { xp: m.xp })}</Text>
+          </Pressable>
+        ) : (
+          <Text style={[styles.small, { color: colors.muted }]}>{m.claimed ? t("claimed") : t("missionValue", { value: m.value, target: m.target })}</Text>
+        )}
+      </View>
+    );
+  };
+  return (
+    <View style={styles.progress} accessibilityLabel={t("progressTitle")}>
+      <Text style={[styles.cardText, { color: colors.ink, fontWeight: "700" }]}>{t("progressTitle")}</Text>
+      <Text style={[styles.small, { color: colors.muted }]}>{t("progressLevel", { level: progress.level, xp: progress.levelXp, span: progress.levelSpan })}</Text>
+      <View style={[styles.bar, { backgroundColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.barFill, { backgroundColor: colors.accent, width: `${Math.round((progress.levelXp / progress.levelSpan) * 100)}%` }]} />
+      </View>
+      <Text style={[styles.small, { color: colors.muted }]}>{t("progressSeason", { xp: progress.seasonXp, count: progress.seasonDaysLeft })}</Text>
+      <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("missionsDaily")}</Text>
+      {progress.missions.daily.map((m) => row("daily", m))}
+      <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("missionsWeekly")}</Text>
+      {progress.missions.weekly.map((m) => row("weekly", m))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  progress: { gap: 4 },
+  missionText: { flex: 1, paddingRight: 8 },
+  claim: { paddingHorizontal: 12 },
+  bar: { height: 6, borderRadius: 3, overflow: "hidden" },
+  barFill: { height: 6 },
   screen: { flex: 1, alignItems: "center", paddingHorizontal: 16, gap: 10 },
   header: { width: "100%", maxWidth: 520, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8 },
   brand: { fontSize: 14, fontWeight: "700", letterSpacing: 2.5 },

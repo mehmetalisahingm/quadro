@@ -41,7 +41,8 @@ npm test
   - `…:game:v1:backup`: bir önceki iyi kayıt; ana kayıt bozulursa oradan devam edilir,
   - `quadro-words:game-meta:v1`: oyunun en uzun kelimesi ve kurtarma kullanıldı mı,
   - `quadro-words:records:v1`: desteksiz ve destekli rekor ayrı, oyun ve kelime sayısı,
-  - `quadro-words:settings:v1`: titreşim, öğretici ve dil tercihi.
+  - `quadro-words:settings:v1`: titreşim, öğretici ve dil tercihi,
+  - `quadro-words:progress:v1`: XP, sezon, görev sayaçları, alınan ödüller ve seri.
 - Motor sürümü değişirse eski oyun devam ettirilmez (rekorlar korunur).
 - Ayarlar → "Kayıtlı verileri sil" (onay adımlı) bu cihazdaki tüm Quadro Words verisini siler.
 - Kayıt mantığı `src/persistence/persistence.ts` içinde ve platformdan bağımsız;
@@ -49,7 +50,10 @@ npm test
 
 ## İlerleme (#217)
 
-`src/progress` saf mantıktır; henüz ekrana bağlı değildir.
+`src/progress` saf mantıktır. `session.ts` oyunu ilerlemeye bağlar: her başarılı hamle sayılır, ilerleme
+`quadro-words:progress:v1` kaydına yazılır. Ayarlar panelinde seviye, sezon XP ve kalan gün, günlük ve
+haftalık görevler görünür; biten görevin XP ödülü oradan alınır. Seri yalnız günlük oyunla ilerler; günlük
+mod ekranı gelene kadar gösterilmez.
 
 - Gün Türkiye saatiyle (UTC+3) değişir; günlük ve haftalık tohum herkeste aynıdır ve motor sürümünü içerir.
 - Her ödülün dönemli kimliği vardır ve bir kez ödenir; saati geri almak ödülü yeniden açmaz. Saati
