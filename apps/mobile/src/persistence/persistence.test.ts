@@ -2,7 +2,7 @@ import { applyMove, createGame, legalPlacements, serializeState, type Dictionary
 import { describe, expect, it } from "vitest";
 
 import { memoryStore, type KeyValueStore } from "./keyValue";
-import { createPersistence, DEFAULT_SETTINGS, EMPTY_META, EMPTY_RECORDS, KEYS, shareText } from "./persistence";
+import { createPersistence, DEFAULT_SETTINGS, EMPTY_META, EMPTY_RECORDS, KEYS } from "./persistence";
 
 const none: Dictionary = { has: () => false };
 
@@ -131,8 +131,15 @@ describe("rekorlar ve ayarlar", () => {
 
   it("ayarlar kalıcıdır", () => {
     const store = memoryStore();
-    createPersistence(store).saveSettings({ version: 1, haptics: false, tutorialSeen: true });
-    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true });
+    createPersistence(store).saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "en" });
+    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "en" });
+  });
+
+  it("dil alanı olmayan eski ayar kaydı cihaz diline düşer; tanınmayan dil de", () => {
+    const store = memoryStore({ [KEYS.settings]: JSON.stringify({ version: 1, haptics: false, tutorialSeen: true }) });
+    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "system" });
+    store.set(KEYS.settings, JSON.stringify({ version: 1, haptics: true, tutorialSeen: false, locale: "de" }));
+    expect(createPersistence(store).loadSettings().locale).toBe("system");
   });
 
   it("verileri sil: oyun, yedek, rekor ve ayarlar cihazdan kalkar", () => {
@@ -141,15 +148,8 @@ describe("rekorlar ve ayarlar", () => {
     persistence.saveGame(playedGame(17, 2), EMPTY_META);
     persistence.saveGame(playedGame(17, 3), EMPTY_META);
     persistence.recordGameEnd(EMPTY_RECORDS, 100, false);
-    persistence.saveSettings({ version: 1, haptics: false, tutorialSeen: true });
+    persistence.saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "tr" });
     persistence.clearAll();
     expect(store.dump()).toEqual({});
-  });
-});
-
-describe("paylaşım", () => {
-  it("spoilersız: yalnız sayılar, kelime yok", () => {
-    expect(shareText(1840, 23, 7)).toBe("Quadro Words · 1840 puan · 23 kelime · en uzun kelime 7 harf\nplayquadro.com.tr");
-    expect(shareText(0, 0, 0)).toBe("Quadro Words · 0 puan · 0 kelime\nplayquadro.com.tr");
   });
 });

@@ -90,3 +90,29 @@ export const naivePieceSource: PieceSource = (rng, { id }) => {
   }
   return { piece: makePiece(id, shapePick.value, letters), rng: state };
 };
+
+/**
+ * Harf ağırlıklı kaynak (#206 temeli): harfler verilen ağırlıklarla (ör. derlenmiş sözlüğün
+ * `letterFrequency` alanı, yani gerçek harf ekonomisi), şekiller isteğe bağlı ağırlıklarla seçilir.
+ * Ağırlığı 0 olan harf hiç gelmez. Saf ve belirlenimcidir.
+ */
+export function createWeightedSource(
+  letterWeights: Readonly<Record<string, number>>,
+  shapeWeights: Partial<Record<ShapeId, number>> = {},
+): PieceSource {
+  const letters = Object.entries(letterWeights).filter(([, weight]) => weight > 0) as [string, number][];
+  if (letters.length === 0) throw new RangeError("En az bir harfin ağırlığı sıfırdan büyük olmalı.");
+  const shapes = SHAPE_IDS.map((shape) => [shape, shapeWeights[shape] ?? 1] as [ShapeId, number]).filter(([, w]) => w > 0);
+  if (shapes.length === 0) throw new RangeError("En az bir şeklin ağırlığı sıfırdan büyük olmalı.");
+  return (rng, { id }) => {
+    const shapePick = pickWeighted(rng, shapes);
+    let state = shapePick.rng;
+    const chosen: string[] = [];
+    for (let index = 0; index < SHAPES[shapePick.value].length; index++) {
+      const letter = pickWeighted(state, letters);
+      chosen.push(letter.value);
+      state = letter.rng;
+    }
+    return { piece: makePiece(id, shapePick.value, chosen), rng: state };
+  };
+}
