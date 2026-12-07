@@ -3,7 +3,7 @@
 Quadro Words'ün saf TypeScript oyun motoru (#205). Bağımlılığı yoktur; Node, DOM ya da React Native
 API'si kullanmaz. Aynı motor mobilde, web'de ve sunucu tarafı skor doğrulamasında (#218) çalışır.
 
-## Kurallar (motor sürümü 0.1.0)
+## Kurallar (motor sürümü 0.2.0)
 
 1. **Tahta** 7×7. Hücre boş ya da tek harf.
 2. **Tepsi** 3 parça. Parçalar 1–4 harflik, sabit yönlü şekillerdir (döndürme #215'te):
@@ -22,10 +22,10 @@ API'si kullanmaz. Aynı motor mobilde, web'de ve sunucu tarafı skor doğrulamas
 8. **Tepsi yenileme:** Kullanılan yuva aynı hamlede yeni parçayla dolar.
 9. **Oyun sonu:** Tepsideki hiçbir parçanın yasal yerleşimi kalmayınca. Süre ya da enerji yok.
 
-### Varsayımlar (sahip onayı bekliyor, #213 review)
+### Onaylanan kurallar (sahip, #202 yorumu, 28 Kasım)
 
-Planın açık bıraktığı noktalar aşağıdaki gibi uygulandı. Hepsi `src/config.ts` içinde tek yerde;
-cevap gelince yalnız orası ve ilgili test değişir.
+Aşağıdakiler sahip tarafından playtest başlangıç kuralı olarak onaylandı. Hepsi `src/config.ts` içinde
+tek yerde; playtest sonrası değişirse yalnız orası ve ilgili test değişir.
 
 | | Varsayım | Ayar |
 |---|---|---|
@@ -34,6 +34,20 @@ cevap gelince yalnız orası ve ilgili test değişir.
 | V3 | Çoklu kelime çarpanı 1 + 0,5 × (n − 1). | `comboStep` |
 | — | En kısa kelime 4 harf (playtest 3'ü deneyebilir). | `minWordLength` |
 | — | Puan katsayısı 10. | `lengthFactor` |
+
+## Kurtarma (#215)
+
+`rescue(state)`: oyun bittiğinde, tepsideki bir parçanın sığması için silinmesi gereken **en az**
+dolu hücreyi siler.
+
+- Oyun başına bir kez (`rescueUsed`). Puan vermez; skor `assisted` olarak işaretlenir ve
+  destekli rekor ayrı tutulur.
+- Belirlenimci seçim: en az silinecek hücre; eşitlikte yuva, sonra satır, sonra sütun küçük olan.
+  Aynı durum her cihazda ve sunucu replay'inde aynı hücreleri siler.
+- Sonrasında en az bir yasal hamle kesin vardır (dönen `slot` ve `at`).
+- Replay kaydına `{ rescue: true }` adımı olarak girer.
+- Hakkı kimin verdiği (doğrulanmış reklam ödülü ya da Premium) motorun işi değildir; uygulama
+  yalnız hak doğrulandıktan sonra çağırır (#209, #219).
 
 ## Determinizm, replay ve kayıt
 
@@ -74,3 +88,13 @@ npm test
 - `loadDictionaryAsset(json)`: derlenmiş sözlük dosyasını doğrular (biçim, yerel ayar, FNV özeti,
   kelime sayısı, normalizasyon, uzunluk, sıra) ve trie'ye çevirir; bozuk dosyada sebep döner.
 - Dosyayı üreten derleyici: `packages/words-dictionary`.
+
+## Simülasyon (#206)
+
+- `POLICIES` (`random`, `greedy`, `builder`), `evaluateMove`, `legalMoves`: üretici dengesini
+  ölçmek için botlar; oyunda kullanılmaz.
+- `playGame({ seed, policy, dictionary, source })` ve `summarize(records, earlyMoves)`: oyun
+  sonu dağılımı, ilk N hamlede bitiş oranı, skor ve kelime istatistikleri.
+- `createWeightedSource(letterWeights, shapeWeights?)`: harfleri verilen ağırlıklarla (ör. sözlüğün
+  harf sıklığı) seçen belirlenimci parça kaynağı.
+- Çok çekirdekli komut satırı aracı: `packages/words-dictionary` → `npm run simulate`.

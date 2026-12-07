@@ -6,6 +6,8 @@ import type { GameSnapshot, Puzzle } from "@/features/game/contracts";
 import { clearSelection, createInitialSnapshot, createSeededRandom, shuffleBoard, submitSelection, toggleWord } from "@/features/game/engine";
 import { checkCompatibility } from "@/lib/persistence/compatibility";
 import { parseStoredRecord } from "@/lib/persistence/record";
+import { baseScore } from "@/features/game/specialEnergy";
+import { wrongGuesses, type SpecialFinish } from "./specialFinish";
 import { feedbackMessage } from "./presentation";
 import { specialFinish, specialProgress, specialStart } from "@/lib/analytics/specialMode";
 import { persistSignedInSpecialResult } from "@/lib/results/remote";
@@ -42,7 +44,7 @@ function readGame(puzzle: Puzzle, key: string): RiskState {
   } catch { return fresh; }
 }
 
-export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (points: number) => void }) {
+export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (result: SpecialFinish) => void }) {
   const key = `quadro:risk:v1:${puzzle.date}:${puzzle.id}:${puzzle.revision}`;
   const [game, setGame] = useState<RiskState | null>(null);
   const [wager, setWager] = useState(10);
@@ -58,14 +60,14 @@ export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (poi
     const balance = scoreFor(game);
     if (onFinish && game.snapshot.status === "playing" && balance > 0) specialStart(puzzle, "risk", game.snapshot.attempts.length > 0);
     if (game.snapshot.status !== "playing" || balance === 0) {
-      const base = game.snapshot.solvedGroupIds.length * 100;
-      const points = base + Math.max(0, balance - 100);
-      if (onFinish) specialFinish(puzzle, "risk", game.snapshot, game.snapshot.mistakesRemaining, points);
+      const result: SpecialFinish = { won: game.snapshot.status === "won", mistakes: wrongGuesses(game.snapshot), bonus: Math.max(0, balance - 100) };
+      // Analitik ve hesap kaydı main'den; puan yeni kuralla (400 − 100 × hata) + mod bonusu (#172).
+      if (onFinish) specialFinish(puzzle, "risk", game.snapshot, game.snapshot.mistakesRemaining, baseScore(result) + result.bonus);
       if (onFinish && submittedResult.current !== puzzle.id) {
         submittedResult.current = puzzle.id;
         persistSignedInSpecialResult(game.snapshot, { mode: "risk", wagers: game.wagers });
       }
-      onFinish?.(points);
+      onFinish?.(result);
     }
   }, [game, onFinish, puzzle]);
 
@@ -94,9 +96,9 @@ export function RiskGame({ puzzle, onFinish }: { puzzle: Puzzle; onFinish?: (poi
   return <section className={`q-game-shell ${styles.shell}`} aria-labelledby="risk-title">
     <div className={styles.heading}><span>QUADRO · RİSK</span><h1 id="risk-title">Ne kadar eminsin?</h1>
       <p>100 oyun puanıyla başla. Dörtlünü seç ve ne kadar puanla deneyeceğini belirle. Doğru tahmin skorunu artırır, yanlış tahmin seçtiğin puanı azaltır. Dört hatada veya puanın sıfıra inince oyun biter.</p><p>Puanların parasal değeri yoktur; gerçek para veya ödül söz konusu değildir.</p>
-      <p>{onFinish ? "Her doğru grup 100 temel puan kazandırır; 100 başlangıç puanının üzerindeki bakiyen bonus olarak üç oyun hedefine eklenir." : "Bugünün günlük bulmacasıyla oynarsın."}</p></div>
+      <p>{onFinish ? "Kazanırsan temel skorun 400 − 100 × yanlış tahmindir. 100 başlangıç puanının üzerindeki bakiyen mod bonusudur; enerji kazandırmaz." : "Bugünün günlük bulmacasıyla oynarsın."}</p></div>
     <div className={styles.scoreboard}><div><span>PUANIN</span><strong>{score}</strong></div><div><span>KALAN HATA</span><strong>{snapshot.mistakesRemaining} / 4</strong></div></div>
-    {onFinish && <p>Hedefe yazılacak puan: <strong>{snapshot.solvedGroupIds.length * 100 + Math.max(0, score - 100)}</strong></p>}
+    {onFinish && <p>Mod bonusu: <strong>{Math.max(0, score - 100)}</strong> · enerji vermez</p>}
     {storageError && <p role="alert">İlerleme kaydedilemedi. Bu sekme açıkken oynamaya devam edebilirsin.</p>}
     {snapshot.solvedGroupIds.map((id) => { const group = puzzle.groups.find((item) => item.id === id); return group ? <SolvedGroup key={id} group={group} /> : null; })}
     {!finished && <>
