@@ -1,7 +1,7 @@
 import { parseState, serializeState, type GameState } from "@quadro/words-engine";
 
 import { LOCALE_PREFERENCES, type LocalePreference } from "../i18n";
-import { EMPTY_PROGRESS, parseProgress, type Progress } from "../progress/progress";
+import { EMPTY_PROGRESS, parseProgress, type Mode, type Progress } from "../progress/progress";
 import type { KeyValueStore } from "./keyValue";
 
 /**
@@ -22,6 +22,14 @@ export const KEYS = {
   progress: "quadro-words:progress:v1",
 } as const;
 
+/** Oyun yuvası: her modun süren oyunu ayrı kaydedilir. Sonsuz mod eski anahtarları kullanır (#208 kayıtları korunur). */
+export type GameSlot = Mode;
+const GAME_SLOTS: readonly GameSlot[] = ["endless", "daily", "weekly"];
+function gameKeys(slot: GameSlot) {
+  if (slot === "endless") return { game: KEYS.game, backup: KEYS.gameBackup, meta: KEYS.gameMeta };
+  return { game: `${KEYS.game}:${slot}`, backup: `${KEYS.game}:${slot}:backup`, meta: `${KEYS.gameMeta}:${slot}` };
+}
+
 export type Records = {
   readonly version: 1;
   /** Kurtarma (ödüllü devam) kullanılmadan alınan en yüksek skor. */
@@ -40,14 +48,23 @@ export type Settings = {
   readonly tutorialSeen: boolean;
   /** Arayüz dili tercihi (#216). Eski kayıtlarda yoksa "system". */
   readonly locale: LocalePreference;
+  /** Son açılan mod (#217). Eski kayıtlarda yoksa sonsuz. */
+  readonly mode: GameSlot;
 };
 
 /** Süren oyunun motor dışı bilgileri: paylaşım ve rekor ayrımı için. */
-export type GameMeta = { readonly longestWord: number; readonly assisted: boolean };
+export type GameMeta = {
+  readonly longestWord: number;
+  readonly assisted: boolean;
+  /** Oyuna özgü kimlik: aynı tohumla yeniden oynanan günlük oyunun hamleleri ayrı sayılır. Eski kayıtlarda yok. */
+  readonly gameId?: string;
+  /** Günlük oyunda gün, haftalıkta hafta numarası: dönem geçince eski oyun devam ettirilmez. */
+  readonly period?: number;
+};
 export const EMPTY_META: GameMeta = { longestWord: 0, assisted: false };
 
 export const EMPTY_RECORDS: Records = { version: 1, best: 0, bestAssisted: 0, games: 0, words: 0, longestWord: 0 };
-export const DEFAULT_SETTINGS: Settings = { version: 1, haptics: true, tutorialSeen: false, locale: "system" };
+export const DEFAULT_SETTINGS: Settings = { version: 1, haptics: true, tutorialSeen: false, locale: "system", mode: "endless" };
 
 export type LoadResult =
   | { readonly state: GameState; readonly meta: GameMeta; readonly source: "main" | "backup" }
@@ -93,13 +110,14 @@ export function createPersistence(store: KeyValueStore) {
    * Süren oyunu yükler: önce ana kayıt, o bozuksa yedek. Bitmiş oyun devam ettirilmez.
    * İkisi de bozuksa `corrupt` döner ve çağıran yeni oyun başlatır.
    */
-  function loadGame(): LoadResult {
-    const mainRaw = safeGet(KEYS.game);
+  function loadGame(slot: GameSlot = "endless"): LoadResult {
+    const keys = gameKeys(slot);
+    const mainRaw = safeGet(keys.game);
     const main = mainRaw ? parseState(mainRaw) : null;
-    if (main && !main.over) return { state: main, meta: loadMeta(), source: "main" };
-    const backupRaw = safeGet(KEYS.gameBackup);
+    if (main && !main.over) return { state: main, meta: loadMeta(slot), source: "main" };
+    const backupRaw = safeGet(keys.backup);
     const backup = backupRaw ? parseState(backupRaw) : null;
-    if (backup && !backup.over) return { state: backup, meta: loadMeta(), source: "backup" };
+    if (backup && !backup.over) return { state: backup, meta: loadMeta(slot), source: "backup" };
     if (main?.over || backup?.over) return { state: null, source: "none" };
     return { state: null, source: mainRaw || backupRaw ? "corrupt" : "none" };
   }
@@ -109,23 +127,28 @@ export function createPersistence(store: KeyValueStore) {
    * yazılır. Her yazma tek başına atomik olduğu için süreç arada öldürülse bile en az bir geçerli
    * kayıt kalır.
    */
-  function saveGame(state: GameState, meta: GameMeta): boolean {
-    const current = safeGet(KEYS.game);
-    if (current && parseState(current)) safeSet(KEYS.gameBackup, current);
-    safeSet(KEYS.gameMeta, JSON.stringify(meta));
-    return safeSet(KEYS.game, serializeState(state));
+  function saveGame(state: GameState, meta: GameMeta, slot: GameSlot = "endless"): boolean {
+    const keys = gameKeys(slot);
+    const current = safeGet(keys.game);
+    if (current && parseState(current)) safeSet(keys.backup, current);
+    safeSet(keys.meta, JSON.stringify(meta));
+    return safeSet(keys.game, serializeState(state));
   }
 
-  function loadMeta(): GameMeta {
-    const m = parseJson(safeGet(KEYS.gameMeta));
+  function loadMeta(slot: GameSlot = "endless"): GameMeta {
+    const m = parseJson(safeGet(gameKeys(slot).meta));
     if (!m || !isCount(m.longestWord) || typeof m.assisted !== "boolean") return EMPTY_META;
-    return { longestWord: m.longestWord, assisted: m.assisted };
+    const meta: { longestWord: number; assisted: boolean; gameId?: string; period?: number } = { longestWord: m.longestWord, assisted: m.assisted };
+    if (typeof m.gameId === "string" && m.gameId.length > 0 && m.gameId.length <= 64) meta.gameId = m.gameId;
+    if (isCount(m.period)) meta.period = m.period;
+    return meta;
   }
 
-  function clearGame() {
-    safeRemove(KEYS.game);
-    safeRemove(KEYS.gameBackup);
-    safeRemove(KEYS.gameMeta);
+  function clearGame(slot: GameSlot = "endless") {
+    const keys = gameKeys(slot);
+    safeRemove(keys.game);
+    safeRemove(keys.backup);
+    safeRemove(keys.meta);
   }
 
   function loadRecords(): Records {
@@ -165,7 +188,8 @@ export function createPersistence(store: KeyValueStore) {
     if (!s || s.version !== 1 || typeof s.haptics !== "boolean" || typeof s.tutorialSeen !== "boolean") return DEFAULT_SETTINGS;
     // Dil alanı sonradan eklendi: yoksa ya da tanınmıyorsa cihaz dili.
     const locale = LOCALE_PREFERENCES.includes(s.locale as LocalePreference) ? (s.locale as LocalePreference) : "system";
-    return { version: 1, haptics: s.haptics, tutorialSeen: s.tutorialSeen, locale };
+    const mode = GAME_SLOTS.includes(s.mode as GameSlot) ? (s.mode as GameSlot) : "endless";
+    return { version: 1, haptics: s.haptics, tutorialSeen: s.tutorialSeen, locale, mode };
   }
 
   function saveSettings(settings: Settings) {
@@ -184,6 +208,7 @@ export function createPersistence(store: KeyValueStore) {
   /** "Kayıtlı verileri sil": oyun, yedek, rekorlar, ayarlar ve ilerleme cihazdan silinir. */
   function clearAll() {
     for (const key of Object.values(KEYS)) safeRemove(key);
+    for (const slot of GAME_SLOTS) clearGame(slot);
   }
 
   return { loadGame, saveGame, clearGame, loadRecords, recordWords, recordGameEnd, loadSettings, saveSettings, loadProgress, saveProgress, clearAll };

@@ -41,7 +41,8 @@ npm test
   - `…:game:v1:backup`: bir önceki iyi kayıt; ana kayıt bozulursa oradan devam edilir,
   - `quadro-words:game-meta:v1`: oyunun en uzun kelimesi ve kurtarma kullanıldı mı,
   - `quadro-words:records:v1`: desteksiz ve destekli rekor ayrı, oyun ve kelime sayısı,
-  - `quadro-words:settings:v1`: titreşim, öğretici ve dil tercihi,
+  - `quadro-words:settings:v1`: titreşim, öğretici, dil tercihi ve son mod,
+  - `…:game:v1:daily`, `…:game:v1:weekly` (+ yedek ve meta): günlük ve haftalık modun süren oyunu,
   - `quadro-words:progress:v1`: XP, sezon, görev sayaçları, alınan ödüller ve seri.
 - Motor sürümü değişirse eski oyun devam ettirilmez (rekorlar korunur).
 - Ayarlar → "Kayıtlı verileri sil" (onay adımlı) bu cihazdaki tüm Quadro Words verisini siler.
@@ -52,8 +53,14 @@ npm test
 
 `src/progress` saf mantıktır. `session.ts` oyunu ilerlemeye bağlar: her başarılı hamle sayılır, ilerleme
 `quadro-words:progress:v1` kaydına yazılır. Ayarlar panelinde seviye, sezon XP ve kalan gün, günlük ve
-haftalık görevler görünür; biten görevin XP ödülü oradan alınır. Seri yalnız günlük oyunla ilerler; günlük
-mod ekranı gelene kadar gösterilmez.
+haftalık görevler ve seri görünür; biten görevin XP ödülü oradan alınır.
+
+- Modlar: **Sonsuz** (rastgele tohum), **Günlük** (Türkiye gününün ortak tahtası), **Haftalık** (haftanın
+  ortak tahtası). Her modun süren oyunu ayrı kaydedilir; mod değişince bırakılan oyun kaybolmaz.
+- Günlük oyun bitince +100 XP ve seri günde bir kez işlenir; tahta yeniden oynanabilir. Dönemi geçmiş
+  kayıtlı oyun açılışta ya da mod değişiminde yeni dönemin tahtasıyla değişir (açık uygulamada gece
+  yarısı geçerse oyun kendi gününe yazılır).
+- Rekor sonsuz modun rekorudur; ortak tahtaların skor tablosu hesap ve sunucu kararından sonra gelir.
 
 - Gün Türkiye saatiyle (UTC+3) değişir; günlük ve haftalık tohum herkeste aynıdır ve motor sürümünü içerir.
 - Her ödülün dönemli kimliği vardır ve bir kez ödenir; saati geri almak ödülü yeniden açmaz. Saati
