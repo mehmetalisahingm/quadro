@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-030",
   "date": "2027-01-07",
   "language": "tr",
-  "status": "draft",
+  "status": "published",
   "author": "Codex (mehmetalisahingm talebiyle; Q27)",
-  "reviewer": "optional-blind-trial",
+  "reviewer": "Utkuuzun14",
   "groups": [
     {
       "id": "q030-g1",
-      "title": "MASAÜSTÜ BİLGİSAYAR DONANIMI",
+      "title": "HAYVAN YAVRULARI",
       "words": [
         {
           "id": "q030-w01",
-          "text": "KLAVYE"
+          "text": "KUZU"
         },
         {
           "id": "q030-w02",
-          "text": "FARE"
+          "text": "OĞLAK"
         },
         {
           "id": "q030-w03",
-          "text": "MONİTÖR"
+          "text": "BUZAĞI"
         },
         {
           "id": "q030-w04",
-          "text": "KASA"
+          "text": "SIPA"
         }
       ],
       "difficulty": 1,
-      "explanation": "Klavye, fare, monitör ve kasa masaüstü bilgisayar kurulumunun fiziksel parçalarıdır."
+      "explanation": "Kuzu koyunun, oğlak keçinin, buzağı ineğin, sıpa eşeğin yavrusudur."
     },
     {
       "id": "q030-g2",
