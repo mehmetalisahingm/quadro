@@ -14,3 +14,8 @@ export { clearedCells, findWords, scoreWords } from "./words";
 export type { Dictionary, FoundWord } from "./words";
 export { createTrieDictionary, loadDictionaryAsset, normalizeWord, TURKISH_ALPHABET } from "./dictionary";
 export type { AssetCheck, DictionaryAsset, PrefixDictionary } from "./dictionary";
+export { createWeightedSource } from "./pieces";
+export { builderPolicy, evaluateMove, greedyPolicy, legalMoves, POLICIES, randomPolicy } from "./sim/policies";
+export type { Evaluation, Policy, PolicyContext, PolicyName } from "./sim/policies";
+export { playGame, summarize } from "./sim/simulate";
+export type { Distribution, GameRecord, PlayOptions, Summary } from "./sim/simulate";
