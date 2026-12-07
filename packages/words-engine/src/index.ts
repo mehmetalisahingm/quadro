@@ -15,6 +15,8 @@ export type { Dictionary, FoundWord } from "./words";
 export { createTrieDictionary, loadDictionaryAsset, normalizeWord, TURKISH_ALPHABET } from "./dictionary";
 export type { AssetCheck, DictionaryAsset, PrefixDictionary } from "./dictionary";
 export { createWeightedSource } from "./pieces";
+export { createWordSource } from "./wordSource";
+export type { WordSourceOptions } from "./wordSource";
 export { builderPolicy, evaluateMove, greedyPolicy, legalMoves, POLICIES, randomPolicy } from "./sim/policies";
 export type { Evaluation, Policy, PolicyContext, PolicyName } from "./sim/policies";
 export { playGame, summarize } from "./sim/simulate";

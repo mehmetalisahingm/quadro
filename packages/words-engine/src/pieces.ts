@@ -56,7 +56,15 @@ export function makePiece(id: number, shape: ShapeId, letters: readonly string[]
  * aynı (rng, context) her zaman aynı sonucu vermeli. #206'nın akıllı üreticisi bu
  * sözleşmeyi uygular; motor üreticinin içini bilmez.
  */
-export type PieceSourceContext = { readonly id: number; readonly moveCount: number };
+export type PieceSourceContext = {
+  readonly id: number;
+  readonly moveCount: number;
+  /** Parçanın çekildiği andaki tahta (silmeden sonra). Akıllı üretici tamamlanabilir kelimeleri buradan görür. */
+  readonly board?: readonly (readonly (string | null)[])[];
+  /** Tepside kalan diğer parçalar. */
+  readonly tray?: readonly Piece[];
+  readonly minWordLength?: number;
+};
 export type PieceSource = (rng: number, context: PieceSourceContext) => { piece: Piece; rng: number };
 
 function pickWeighted<T extends string>(rng: number, entries: readonly (readonly [T, number])[]): { value: T; rng: number } {
