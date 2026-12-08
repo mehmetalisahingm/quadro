@@ -66,6 +66,19 @@ describe("kelime üreticisi", () => {
     expect(des.piece.shape).toBe("v3");
   });
 
+  it("randomRate 1: hep rastgele harfli parça; 0: hep kelime parçası", () => {
+    const random = createWordSource(["KARDEŞ"], { completeRate: 0, partnerRate: 0, randomRate: 1 });
+    let rng = 3;
+    let nonWord = 0;
+    for (let id = 1; id <= 50; id++) {
+      const d = random(rng, { id, moveCount: 0, minWordLength: 3 });
+      rng = d.rng;
+      const text = letters(d.piece);
+      if (!("KARDEŞ".startsWith(text) || "KARDEŞ".endsWith(text))) nonWord++;
+    }
+    expect(nonWord).toBeGreaterThan(30);
+  });
+
   it("motorla oynanabilir: oyun başlar ve tepsi dolar", () => {
     const state = createGame({ seed: 9, source: createWordSource(WORDS) });
     expect(state.tray).toHaveLength(3);

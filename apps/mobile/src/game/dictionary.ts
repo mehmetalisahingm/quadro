@@ -19,5 +19,11 @@ const LOADED = load();
 export const GAME_DICTIONARY: PrefixDictionary = LOADED.dictionary;
 /** Sözlükteki kelimeler: parça üreticisi (#206) bunlardan parça keser ve tahtadaki yarım kelimeleri tamamlar. */
 export const GAME_WORDS: readonly string[] = LOADED.asset.words.split("\n").filter(Boolean);
-/** Oyunun parça üreticisi. Oyun durumu üreticiyi taşımaz; her createGame ve applyMove aynı üreticiyle çağrılır. */
-export const GAME_SOURCE: PieceSource = createWordSource(GAME_WORDS);
+/**
+ * Oyunun parça üreticisi. Oyun durumu üreticiyi taşımaz; her createGame ve applyMove aynı üreticiyle çağrılır.
+ *
+ * Zorluk (Utku'nun 8 Aralık denemesi: "çok kolay, parçalar doğrudan kelime için geliyor"): bariz tamamlama ve
+ * eş parça dörtte bire indi, parçaların dörtte biri Türkçe harf sıklığıyla rastgele.
+ */
+export const GENERATOR_OPTIONS = { completeRate: 0.25, partnerRate: 0.25, randomRate: 0.25 } as const;
+export const GAME_SOURCE: PieceSource = createWordSource(GAME_WORDS, { ...GENERATOR_OPTIONS, letterWeights: LOADED.asset.letterFrequency });
