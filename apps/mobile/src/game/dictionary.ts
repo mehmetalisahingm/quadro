@@ -23,7 +23,8 @@ export const GAME_WORDS: readonly string[] = LOADED.asset.words.split("\n").filt
  * Oyunun parça üreticisi. Oyun durumu üreticiyi taşımaz; her createGame ve applyMove aynı üreticiyle çağrılır.
  *
  * Zorluk (Utku'nun 8 Aralık denemesi: "çok kolay, parçalar doğrudan kelime için geliyor"): bariz tamamlama ve
- * eş parça dörtte bire indi, parçaların dörtte biri Türkçe harf sıklığıyla rastgele.
+ * eş parça azaldı, parçaların bir kısmı Türkçe harf sıklığıyla rastgele. Temiz (Wordle modeli) kabul sözlüğünde açgözlü bot
+ * ortalama ~90 hamle dayanıyor (0,25/0,25/0,25 ile ~40: fazla zor; 0,5/0,5/0 ile ~120).
  */
-export const GENERATOR_OPTIONS = { completeRate: 0.25, partnerRate: 0.25, randomRate: 0.25 } as const;
+export const GENERATOR_OPTIONS = { completeRate: 0.45, partnerRate: 0.4, randomRate: 0.1 } as const;
 export const GAME_SOURCE: PieceSource = createWordSource(GAME_WORDS, { ...GENERATOR_OPTIONS, letterWeights: LOADED.asset.letterFrequency });
