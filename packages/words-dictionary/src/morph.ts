@@ -1,11 +1,14 @@
 /**
  * Türkçe çekim üreticisi (#204). Çekirdek listedeki (elle seçilmiş) kelimelerin yaygın eklerini kurallarla
- * üretir: çoğul, belirtme, yönelme, bulunma, ayrılma, iyelik (3. tekil), ilgi, vasıta ve birkaç yapım eki.
+ * üretir: isimlerde çoğul, belirtme, yönelme, bulunma, ayrılma, iyelik (3. tekil), ilgi, vasıta; fiillerde
+ * emir, geçmiş ve geniş zaman, -mış, -ış, -ma, -ıp, -maz, -acak.
  *
  * Kurallar: büyük ve küçük ünlü uyumu, kaynaştırma harfleri (y, s, n), sert ünsüzden sonra d → t ve c → ç.
- * Kelimeye bağlı olan iki durumda **iki biçim birden** üretilir, doğrusunu süzgeç (gerçek bir sözlük) seçer:
- * - ünsüz yumuşaması: KİTAP + I → KİTAPI ve KİTABI,
- * - ünlü uyumuna uymayan alıntılar: SAAT + I → SAATI ve SAATİ.
+ * Kelimeye bağlı durumlarda her ek için **sıralı adaylar** üretilir; derleyici süzgeçten (gerçek bir sözlük)
+ * geçen **ilk** adayı alır. Böylece süzgeçteki gürültü (BÖBREKİ, İNSANİN) yanlış biçimi öne geçiremez:
+ * - ünlü uyumuna uyan biçim, uymayandan önce (alıntılar için ikincisi: SAATİ),
+ * - yumuşama: tek heceli kelimede yumuşamamış biçim önce (TOPU), çok hecelide yumuşamış önce (KİTABI, BÖBREĞİ),
+ * - fiilde geniş zaman: -Ir ve -Ar (gelir, bakar), t → d (gider).
  * Ünlü düşmesi (AĞIZ → AĞZI) üretilmez; süzgeçten geçemeyen biçim zaten oyuna girmez.
  */
 const BACK = new Set([..."AIOU"]);
@@ -23,6 +26,10 @@ function lastVowel(word: string): string | undefined {
   return undefined;
 }
 
+const syllables = (word: string) => [...word].filter((l) => VOWELS.has(l)).length;
+/** Geniş zamanda -Ir alan tek heceli fiiller (TDK dilbilgisindeki bilinen liste). */
+const IR_VERBS = new Set(["AL", "BİL", "BUL", "DUR", "GEL", "GÖR", "KAL", "OL", "ÖL", "SAN", "VAR", "VER", "VUR", "SAN", "DE", "YE"]);
+
 /** İki yönlü (A: a/e) ve dört yönlü (I: ı/i/u/ü) ünlü. */
 function vowelA(h: Harmony): string {
   return h === "back" ? "A" : "E";
@@ -33,11 +40,14 @@ function vowelI(h: Harmony, r: Rounding): string {
 }
 
 /**
- * Ek kalıpları. Büyük harf yer tutucular: A (a/e), I (ı/i/u/ü), D (d/t), C (c/ç).
- * Parantez içindeki harf yalnız ünlüyle biten kelimeye eklenir: (Y)I → ARABAYI ama OKULU.
+ * İsim ek kalıpları. Büyük harf yer tutucular: A (a/e), I (ı/i/u/ü), D (d/t), C (c/ç).
+ * Parantez içindeki harf yalnız ünlüyle biten kelimeye eklenir: (y)I → ARABAYI ama OKULU.
+ * Yapım ekleri (-lı, -lık, -sız, -cı) çıkarıldı: ÇABALIK, ESKİSİZ, KETENCİ gibi garip türetmeler üretiyordu.
  */
-// "-sız" ve "-cı" çıkarıldı: ESKİSİZ, KETENCİ gibi garip türetmeler üretiyordu (Utku: "alakasız kelimeler").
-export const SUFFIXES = ["lAr", "(y)I", "(y)A", "DA", "DAn", "(s)I", "(n)In", "(y)lA", "lI", "lIk", "lArI", "lArA", "lArDA"] as const;
+export const SUFFIXES = ["lAr", "(y)I", "(y)A", "DA", "DAn", "(s)I", "(n)In", "(y)lA", "lArI", "lArA", "lArDA"] as const;
+
+/** Fiil ekleri (mastar -MAK/-MEK ile biten çekirdek kelimelerin köküne). "" emir kipidir (kök). */
+export const VERB_SUFFIXES = ["", "DI", "DIm", "DIn", "DIk", "DIlAr", "mIş", "(y)Iş", "mA", "(y)Ip", "mAz", "(y)AcAk"] as const;
 
 function render(template: string, endsWithVowel: boolean, lastLetter: string, h: Harmony, r: Rounding): string {
   let out = "";
@@ -56,28 +66,89 @@ function render(template: string, endsWithVowel: boolean, lastLetter: string, h:
   return out;
 }
 
-/** Bir kelimenin aday çekimleri (kelimenin kendisi hariç). Sonuç tekil ve belirlenimci sıralı. */
-export function inflect(word: string): string[] {
-  const vowel = lastVowel(word);
-  if (!vowel) return [];
+function softened(word: string): string | null {
   const letters = [...word];
   const last = letters.at(-1)!;
+  const soft = SOFTEN[last];
+  if (!soft) return null;
+  return letters.slice(0, -1).join("") + (last === "K" && letters.at(-2) === "N" ? "G" : soft);
+}
+
+function nounGroups(word: string): string[][] {
+  const vowel = lastVowel(word);
+  if (!vowel) return [];
+  const last = [...word].at(-1)!;
   const endsWithVowel = VOWELS.has(last);
   const natural: Harmony = BACK.has(vowel) ? "back" : "front";
   const rounding: Rounding = "OÖUÜ".includes(vowel) ? "rounded" : "unrounded";
-  const harmonies: Harmony[] = [natural, natural === "back" ? "front" : "back"];
-  const out = new Set<string>();
+  const soft = softened(word);
+  const softFirst = syllables(word) > 1;
+  const groups: string[][] = [];
   for (const template of SUFFIXES) {
-    for (const h of harmonies) {
+    const group: string[] = [];
+    for (const h of [natural, natural === "back" ? "front" : "back"] as const) {
       const suffix = render(template, endsWithVowel, last, h, rounding);
-      out.add(word + suffix);
-      // Ünlüyle başlayan ek, sert ünsüzü yumuşatabilir (kelimeye bağlı): iki biçim de aday.
-      const soft = SOFTEN[last];
-      if (soft && VOWELS.has([...suffix][0]!)) {
-        const base = last === "K" && letters.at(-2) === "N" ? letters.slice(0, -1).join("") + "G" : letters.slice(0, -1).join("") + soft;
-        out.add(base + suffix);
-      }
+      const plain = word + suffix;
+      if (soft && VOWELS.has([...suffix][0]!)) group.push(...(softFirst ? [soft + suffix, plain] : [plain, soft + suffix]));
+      else group.push(plain);
     }
+    groups.push([...new Set(group)]);
   }
-  return [...out].sort();
+  return groups;
+}
+
+function verbGroups(infinitive: string): string[][] {
+  const stem = [...infinitive].slice(0, -3).join("");
+  const vowel = lastVowel(stem);
+  if (!vowel) return [];
+  const last = [...stem].at(-1)!;
+  const endsWithVowel = VOWELS.has(last);
+  const h: Harmony = BACK.has(vowel) ? "back" : "front";
+  const r: Rounding = "OÖUÜ".includes(vowel) ? "rounded" : "unrounded";
+  const tToD = last === "T" ? [...stem].slice(0, -1).join("") + "D" : null;
+  const groups: string[][] = [];
+  for (const template of VERB_SUFFIXES) {
+    const suffix = render(template, endsWithVowel, last, h, r);
+    // Ünlüyle başlayan ek t → d yumuşatabilir (gitmek → gider, gidiş); yumuşamamış biçim önce (atış, bitiş).
+    groups.push(tToD && VOWELS.has([...suffix][0] ?? "") ? [stem + suffix, tToD + suffix] : [stem + suffix]);
+  }
+  // Geniş zaman: ünlüyle biten kökte yalnız -r (okur); ünsüzle bitende -Ir ya da -Ar, fiile bağlı (gelir, bakar).
+  if (endsWithVowel) groups.push([stem + "R"]);
+  else {
+    // Tek heceli kökler çoğunlukla -Ar alır (bakar, yazar); istisnalar -Ir (gelir, alır). Çok heceli kökler -Ir.
+    const irFirst = syllables(stem) > 1 || IR_VERBS.has(stem);
+    const forms = (irFirst ? ["Ir", "Ar"] : ["Ar", "Ir"]).flatMap((t) => {
+      const suffix = render(t, false, last, h, r);
+      return tToD ? [stem + suffix, tToD + suffix] : [stem + suffix];
+    });
+    groups.push(forms);
+  }
+  return groups;
+}
+
+/**
+ * Kelimenin ek grupları: her grup tek bir ekin sıralı adaylarıdır (ilk geçen alınır). Fiilin geniş zaman grubunda
+ * -Ir ve -Ar ikisi de doğru olamaz ama hangisinin doğru olduğu fiile bağlı; yine ilk geçen alınır.
+ */
+export function inflectGroups(word: string): string[][] {
+  const isVerb = /(MAK|MEK)$/.test(word) && [...word].length > 4;
+  // Mastara isim eki eklenmez (DURMAKA gibi biçimler üretiyordu).
+  return isVerb ? verbGroups(word) : nounGroups(word);
+}
+
+/** Bütün adaylar düz liste (tekil, sıralı, kelimenin kendisi hariç). */
+export function inflect(word: string): string[] {
+  const all = new Set(inflectGroups(word).flat());
+  all.delete(word);
+  return [...all].sort();
+}
+
+/** Süzgeçten geçen biçimler: her gruptan en fazla bir (ilk geçen) aday. */
+export function acceptedForms(word: string, accepts: (form: string) => boolean): string[] {
+  const out = new Set<string>();
+  for (const group of inflectGroups(word)) {
+    const hit = group.find((form) => form !== word && accepts(form));
+    if (hit) out.add(hit);
+  }
+  return [...out];
 }

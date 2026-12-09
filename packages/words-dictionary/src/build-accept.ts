@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { normalizeWord } from "@quadro/words-engine";
 
 import { compileDictionary } from "./compile";
-import { inflect } from "./morph";
+import { acceptedForms } from "./morph";
 import { parseHunspell } from "./sources/hunspell";
 import { parsePlain } from "./sources/plain";
 
@@ -48,11 +48,12 @@ const filter = new Set(
 const forms: string[] = [];
 let tried = 0;
 for (const word of core) {
-  for (const form of inflect(word)) {
-    if ([...form].length > maxLength) continue;
+  const accepted = acceptedForms(word, (form) => {
+    if ([...form].length > maxLength) return false;
     tried++;
-    if (filter.has(form)) forms.push(form);
-  }
+    return filter.has(form);
+  });
+  forms.push(...accepted);
 }
 
 const blocklist = new Set(parsePlain(readFileSync(resolve(values.blocklist!), "utf8")).map((c) => normalizeWord(c.raw)).filter((w): w is string => w !== null));
