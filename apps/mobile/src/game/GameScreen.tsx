@@ -59,7 +59,7 @@ function useLayout(boardSize: number) {
 export function GameScreen() {
   const colors = palette(useColorScheme());
   const reduceMotion = useReducedMotion();
-  const { state, meta, best, records, settings, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, canPlaceAt } = useWordsGame();
+  const { state, meta, best, records, settings, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, canPlaceAt } = useWordsGame();
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
   const step = cell + GAP;
@@ -243,7 +243,9 @@ export function GameScreen() {
       </View>
 
       <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
-        {(notice ? t(notice) : null) ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
+        {(notice ? t(notice) : null) ??
+          (shortWord ? t("noticeShortWord", { word: shortWord, min: state.config.minWordLength }) : null) ??
+          (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
       </Text>
 
       <View ref={boardRef} onLayout={measureBoard} style={[styles.board, { gap: GAP }]} accessibilityLabel={t("boardLabel", { size })}>
