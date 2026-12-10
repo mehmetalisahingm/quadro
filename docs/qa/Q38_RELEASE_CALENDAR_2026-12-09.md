@@ -33,7 +33,7 @@ Karar: Mehmet, 5 Aralık 2026 ("takvimi yeniden tarihleyelim, geçmiş oyuncu ka
 | 2026-12-09 | `q-001` | 1 | **onaylı** |
 | 2026-12-10 | `q-002` | 1 | **onaylı** |
 | 2026-12-11 | `q-003` | 1 | **onaylı** |
-| 2026-12-12 | `q-004` | 1 | draft |
+| 2026-12-12 | `q-004` | 1 | published |
 | 2026-12-13 | `q-005` | 2 | draft |
 | 2026-12-14 | `q-006` | 1 | **onaylı** |
 | 2026-12-15 | `q-007` | 1 | **onaylı** |
