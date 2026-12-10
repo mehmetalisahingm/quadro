@@ -20,7 +20,7 @@ import {
 } from "../persistence/persistence";
 import type { MessageKey } from "../i18n";
 import type { Period } from "../progress/missions";
-import { claimMission, completeDaily, EMPTY_PROGRESS, type Mode, type Progress } from "../progress/progress";
+import { claimMission, completeDaily, EMPTY_PROGRESS, selectTheme, type Mode, type Progress } from "../progress/progress";
 import { afterMove, newModeGame, openModeGame, summarize } from "../progress/session";
 import { GAME_DICTIONARY } from "./dictionary";
 
@@ -161,6 +161,17 @@ export function useWordsGame() {
     [state, meta, records, progress, persistence, mode],
   );
 
+  /** Açılmış bir temayı seçer; kilitli ya da bilinmeyen tema durumu değiştirmez. */
+  const chooseTheme = useCallback(
+    (id: string) => {
+      const next = selectTheme(progress, id);
+      if (next.theme === progress.theme) return;
+      persistence.saveProgress(next);
+      setProgress(next);
+    },
+    [progress, persistence],
+  );
+
   /** Tamamlanan görevin XP ödülü. Bitmemiş ya da alınmış görev durumu değiştirmez. */
   const claim = useCallback(
     (period: Period, id: string) => {
@@ -256,6 +267,7 @@ export function useWordsGame() {
     updateSettings,
     eraseAll,
     claim,
+    chooseTheme,
     switchMode,
     canPlaceAt: (slot: number, row: number, col: number) => canPlace(state, slot, row, col),
   };

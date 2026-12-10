@@ -2,7 +2,7 @@ import { createGame, type GameState, type MoveResult } from "@quadro/words-engin
 
 import { EMPTY_META, type GameMeta, type LoadResult } from "../persistence/persistence";
 import { dailySeed, dayNumber, seasonNumber, weeklySeed, weekNumber } from "./calendar";
-import { levelForXp, xpForLevel, type Period } from "./missions";
+import { ACHIEVEMENTS, levelForXp, THEMES, xpForLevel, type Metric, type Period } from "./missions";
 import { grantAchievements, missionStatus, recordMove, rollover, type MissionStatus, type Mode, type Progress } from "./progress";
 
 /**
@@ -48,6 +48,11 @@ export type ProgressSummary = {
   readonly missions: Readonly<Record<Period, readonly MissionStatus[]>>;
   /** Alınmayı bekleyen görev ödülü sayısı (ekrandaki rozet için). */
   readonly claimable: number;
+  /** Temalar: hangi seviyede açıldığı, açık mı, seçili mi. */
+  readonly themes: readonly { readonly id: string; readonly level: number; readonly unlocked: boolean; readonly selected: boolean }[];
+  readonly theme: string;
+  /** Başarımlar: ilerleme ve kazanıldı mı (ödül kendiliğinden ve bir kez verilir). */
+  readonly achievements: readonly { readonly id: string; readonly metric: Metric; readonly target: number; readonly xp: number; readonly value: number; readonly earned: boolean }[];
 };
 
 export function summarize(progress: Progress, nowMs: number): ProgressSummary {
@@ -66,6 +71,9 @@ export function summarize(progress: Progress, nowMs: number): ProgressSummary {
     dailyDone: p.claimed.includes(`daily-game:${dayNumber(nowMs)}`),
     missions: { daily, weekly },
     claimable: [...daily, ...weekly].filter((m) => m.done && !m.claimed).length,
+    themes: THEMES.map((t) => ({ id: t.id, level: t.level, unlocked: t.level <= level, selected: p.theme === t.id })),
+    theme: p.theme,
+    achievements: ACHIEVEMENTS.map((a) => ({ ...a, value: Math.min(p.totals[a.metric], a.target), earned: p.claimed.includes(a.id) })),
   };
 }
 

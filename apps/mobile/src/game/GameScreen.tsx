@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import {
   AccessibilityInfo,
   Pressable,
+  ScrollView,
   Share,
   StyleSheet,
   Text,
   View,
   useColorScheme,
   useWindowDimensions,
+  type ColorSchemeName,
 } from "react-native";
 import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -60,10 +62,12 @@ function useLayout(boardSize: number) {
 }
 
 export function GameScreen() {
-  const colors = palette(useColorScheme());
+  const scheme = useColorScheme();
+  const { height: windowHeight } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
-  const { mode, state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, switchMode, canPlaceAt } =
+  const { mode, state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, chooseTheme, switchMode, canPlaceAt } =
     useWordsGame();
+  const colors = palette(scheme, progress.theme);
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
   const step = cell + GAP;
@@ -364,7 +368,8 @@ export function GameScreen() {
       {panel !== "closed" ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
           {panel === "open" ? (
-            <>
+            // Ayarlar uzun: küçük ekranda taşmasın diye kaydırılır.
+            <ScrollView style={{ maxHeight: windowHeight * 0.75 }} contentContainerStyle={styles.panelContent}>
               <Text style={[styles.overTitle, { color: colors.ink }]}>{t("settings")}</Text>
               <Pressable
                 onPress={() => updateSettings({ haptics: !haptics })}
@@ -389,7 +394,7 @@ export function GameScreen() {
                 {t("stats", { best: records.best, games: records.games, words: records.words })}
                 {records.longestWord > 0 ? t("statsLongest", { length: records.longestWord }) : ""}
               </Text>
-              <ProgressSection progress={progress} t={t} colors={colors} onClaim={claim} />
+              <ProgressSection progress={progress} t={t} colors={colors} onClaim={claim} onTheme={chooseTheme} scheme={scheme} />
               <View style={styles.actions}>
                 <Pressable onPress={() => setPanel("confirm-new")} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
                   <Text style={[styles.buttonText, { color: colors.ink }]}>{t("newGame")}</Text>
@@ -401,7 +406,7 @@ export function GameScreen() {
               <Pressable onPress={() => setPanel("closed")} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
                 <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("close")}</Text>
               </Pressable>
-            </>
+            </ScrollView>
           ) : (
             <>
               <Text style={[styles.overTitle, { color: colors.ink }]}>{panel === "confirm-new" ? t("confirmNewTitle") : t("confirmEraseTitle")}</Text>
@@ -574,16 +579,29 @@ const MISSION_TEXT: Readonly<Record<Metric, MessageKey>> = {
 };
 
 /** Seviye, sezon ve görevler (#217). Ödül yalnız XP; satın alma ya da reklam yok. */
+const THEME_NAME: Readonly<Record<string, MessageKey>> = { classic: "themeClassic", sea: "themeSea", forest: "themeForest", night: "themeNight" };
+const ACH_TEXT: Readonly<Record<Metric, MessageKey>> = {
+  moves: "achMoves",
+  words: "achWords",
+  longWords: "achLongWords",
+  score: "achScore",
+  games: "achGames",
+};
+
 function ProgressSection({
   progress,
   t,
   colors,
   onClaim,
+  onTheme,
+  scheme,
 }: {
   progress: ProgressSummary;
   t: Translate;
   colors: Palette;
   onClaim: (period: Period, id: string) => void;
+  onTheme: (id: string) => void;
+  scheme: ColorSchemeName | null | undefined;
 }) {
   const row = (period: Period, m: MissionStatus) => {
     const label = t(MISSION_TEXT[m.metric], { target: m.target, count: m.target });
@@ -618,12 +636,51 @@ function ProgressSection({
       {progress.missions.daily.map((m) => row("daily", m))}
       <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("missionsWeekly")}</Text>
       {progress.missions.weekly.map((m) => row("weekly", m))}
+
+      <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("themesTitle")}</Text>
+      <View style={styles.themes}>
+        {progress.themes.map((th) => {
+          const name = t(THEME_NAME[th.id] ?? "themeClassic");
+          return (
+            <Pressable
+              key={th.id}
+              disabled={!th.unlocked}
+              onPress={() => onTheme(th.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: th.selected, disabled: !th.unlocked }}
+              accessibilityLabel={th.unlocked ? name : t("themeLocked", { name, level: th.level })}
+              style={[
+                styles.themeChip,
+                { borderColor: th.selected ? colors.ink : colors.line, backgroundColor: th.selected ? colors.ink : "transparent", opacity: th.unlocked ? 1 : 0.5 },
+              ]}
+            >
+              <View style={[styles.swatch, { backgroundColor: palette(scheme, th.id).accent }]} />
+              <Text style={[styles.small, { color: th.selected ? colors.canvas : colors.ink }]}>{th.unlocked ? name : t("themeLevel", { level: th.level })}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("achievementsTitle")}</Text>
+      {progress.achievements.map((a) => (
+        <View key={a.id} style={styles.achievement}>
+          <Text style={[styles.small, styles.missionText, { color: colors.ink }]}>{t(ACH_TEXT[a.metric], { target: a.target.toLocaleString(), count: a.target })}</Text>
+          <Text style={[styles.small, { color: a.earned ? colors.accent : colors.muted, fontWeight: a.earned ? "700" : "400" }]}>
+            {a.earned ? t("achEarned", { xp: a.xp }) : t("missionValue", { value: a.value, target: a.target })}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   progress: { gap: 4 },
+  panelContent: { gap: 12 },
+  themes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  themeChip: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12 },
+  swatch: { width: 14, height: 14, borderRadius: 7 },
+  achievement: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 28 },
   modes: { width: "100%", maxWidth: 520, flexDirection: "row", gap: 8 },
   modeChip: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   missionText: { flex: 1, paddingRight: 8 },

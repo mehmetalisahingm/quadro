@@ -135,3 +135,18 @@ describe("modlar", () => {
     expect(summarize(p, NOW + DAY).dailyDone).toBe(false);
   });
 });
+
+describe("temalar ve başarımlar", () => {
+  it("tema seviyeyle açılır; seçili tema özetlenir; başarım ilerlemesi hedefle sınırlı", () => {
+    const fresh = summarize(EMPTY_PROGRESS, NOW);
+    expect(fresh.themes.map((t) => [t.id, t.unlocked, t.selected])).toEqual([["classic", true, true], ["sea", false, false], ["forest", false, false], ["night", false, false]]);
+    const rich: Progress = { ...EMPTY_PROGRESS, xp: 300, theme: "sea", totals: { ...EMPTY_PROGRESS.totals, words: 9999 }, claimed: ["ach:words-10"] };
+    const s = summarize(rich, NOW);
+    expect(s.level).toBe(3);
+    expect(s.theme).toBe("sea");
+    expect(s.themes.find((t) => t.id === "sea")).toMatchObject({ unlocked: true, selected: true });
+    const words10 = s.achievements.find((a) => a.id === "ach:words-10")!;
+    expect(words10).toMatchObject({ value: 10, earned: true });
+    expect(s.achievements.find((a) => a.id === "ach:words-500")).toMatchObject({ value: 500, earned: false });
+  });
+});
