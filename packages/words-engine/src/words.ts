@@ -11,6 +11,8 @@ export type FoundWord = {
   readonly start: Position;
   readonly cells: readonly Position[];
   readonly points: number;
+  /** Kelime altın harf içeriyordu ve puanı katlandı (#215). */
+  readonly gold?: true;
 };
 
 const key = ({ row, col }: Position) => `${row}:${col}`;
