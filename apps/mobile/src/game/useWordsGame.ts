@@ -1,7 +1,6 @@
 import {
   applyMove,
   canPlace,
-  createGame,
   type GameState,
   type MoveResult,
   type Position,
@@ -14,7 +13,6 @@ import { deviceStore } from "../persistence/deviceStore";
 import {
   createPersistence,
   DEFAULT_SETTINGS,
-  EMPTY_META,
   EMPTY_RECORDS,
   type GameMeta,
   type Persistence,
@@ -23,19 +21,34 @@ import {
 } from "../persistence/persistence";
 import type { MessageKey } from "../i18n";
 import type { Period } from "../progress/missions";
-import { claimMission, EMPTY_PROGRESS, type Progress } from "../progress/progress";
-import { afterMove, summarize } from "../progress/session";
+import { claimMission, completeDaily, EMPTY_PROGRESS, type Mode, type Progress } from "../progress/progress";
+import { afterMove, newModeGame, openModeGame, summarize } from "../progress/session";
 import { GAME_DICTIONARY } from "./dictionary";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
 
 function freshSeed(): number {
-  // Oyun içi rastgelelik motorda tohumludur; yalnız yeni oyunun tohumu burada seçilir.
+  // Oyun içi rastgelelik motorda tohumludur; yalnız yeni sonsuz oyunun tohumu burada seçilir.
   return Math.floor(Math.random() * 0xffffffff) >>> 0;
+}
+
+/** Oyuna özgü kimlik; yalnız aynı hamlenin iki kez sayılmasını önlemek için, kimseye gönderilmez. */
+function newGameId(): string {
+  return `${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffff).toString(36)}`;
+}
+
+/** Modun kayıtlı oyununu açar; yoksa ya da dönemi geçmişse yeni tahtayı başlatıp kaydeder. */
+function openGame(persistence: Persistence, mode: Mode, nowMs: number) {
+  const loaded = persistence.loadGame(mode);
+  const opened = openModeGame(mode, loaded, nowMs, newGameId, freshSeed);
+  if (!opened.resumed) persistence.saveGame(opened.state, opened.meta, mode);
+  const notice: MessageKey | null = !opened.resumed ? (loaded.source === "corrupt" ? "noticeCorrupt" : null) : loaded.source === "backup" ? "noticeBackup" : null;
+  return { state: opened.state, meta: opened.meta, notice };
 }
 
 type Boot = {
   persistence: Persistence;
+  mode: Mode;
   metrics: MetricsRecorder;
   state: GameState;
   meta: GameMeta;
@@ -48,22 +61,18 @@ type Boot = {
 /** Açılış: kayıtlı oyun varsa oradan devam, yoksa yeni oyun. Okuma senkron ve doğrulanmış. */
 function boot(): Boot {
   const persistence = createPersistence(deviceStore);
-  const loaded = persistence.loadGame();
-  const notice =
-    loaded.source === "backup"
-      ? "noticeBackup"
-      : loaded.source === "corrupt"
-        ? "noticeCorrupt"
-        : null;
+  const settings = persistence.loadSettings();
+  const game = openGame(persistence, settings.mode, Date.now());
   return {
     persistence,
+    mode: settings.mode,
     metrics: createMetricsRecorder(deviceStore),
-    state: loaded.state ?? createGame({ seed: freshSeed() }),
-    meta: loaded.state ? loaded.meta : EMPTY_META,
+    state: game.state,
+    meta: game.meta,
     records: persistence.loadRecords(),
-    settings: persistence.loadSettings(),
+    settings,
     progress: persistence.loadProgress(),
-    notice,
+    notice: game.notice,
   };
 }
 
@@ -74,6 +83,7 @@ function boot(): Boot {
 export function useWordsGame() {
   const [initial] = useState(boot);
   const { persistence, metrics } = initial;
+  const [mode, setMode] = useState<Mode>(initial.mode);
   const [state, setState] = useState<GameState>(initial.state);
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
   const [records, setRecords] = useState<Records>(initial.records);
@@ -96,9 +106,9 @@ export function useWordsGame() {
   const moveId = useRef(0);
 
   // Arka plana geçerken son durumu bir kez daha yaz (her hamlede zaten yazılıyor).
-  const latest = useRef({ state, meta });
+  const latest = useRef({ state, meta, mode });
   useEffect(() => {
-    latest.current = { state, meta };
+    latest.current = { state, meta, mode };
   });
   useEffect(() => {
     metrics.foreground();
@@ -107,7 +117,7 @@ export function useWordsGame() {
         metrics.foreground();
         return;
       }
-      persistence.saveGame(latest.current.state, latest.current.meta);
+      persistence.saveGame(latest.current.state, latest.current.meta, latest.current.mode);
       metrics.background();
     });
     return () => subscription.remove();
@@ -134,12 +144,18 @@ export function useWordsGame() {
 
       const lengths = outcome.result.words.map((w) => w.word.length);
       const nextMeta: GameMeta = { ...meta, longestWord: Math.max(meta.longestWord, ...lengths, 0) };
-      persistence.saveGame(outcome.state, nextMeta);
+      persistence.saveGame(outcome.state, nextMeta, mode);
       let nextRecords = persistence.recordWords(records, lengths);
-      if (outcome.state.over) nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
+      // Rekor sonsuz modun rekorudur; günlük ve haftalık tahtalar herkeste aynı olduğu için ayrı tutulur (sonra).
+      if (outcome.state.over && mode === "endless") nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
       // İlerleme oyun kaydından sonra yazılır: süreç arada ölürse hamle yeniden sayılmaz, en kötü ihtimalle hiç sayılmaz.
       const moveTime = Date.now();
-      const nextProgress = afterMove(progress, outcome.state, outcome.result, moveTime);
+      let nextProgress = afterMove(progress, outcome.state, outcome.result, moveTime, mode, nextMeta.gameId);
+      if (outcome.state.over && mode === "daily" && nextMeta.period !== undefined) {
+        const completed = completeDaily(nextProgress, nextMeta.period, moveTime);
+        if (completed.claimed.length > nextProgress.claimed.length) setNotice("noticeDailyDone");
+        nextProgress = completed;
+      }
       persistence.saveProgress(nextProgress);
 
       metrics.move(lengths.length, outcome.state.over);
@@ -153,7 +169,7 @@ export function useWordsGame() {
       setLastMove({ result: outcome.result, id: moveId.current, clearedLetters });
       return outcome.result;
     },
-    [state, meta, records, progress, persistence, metrics],
+    [state, meta, records, progress, persistence, mode, metrics],
   );
 
   /** Tamamlanan görevin XP ödülü. Bitmemiş ya da alınmış görev durumu değiştirmez. */
@@ -169,18 +185,43 @@ export function useWordsGame() {
     [progress, persistence],
   );
 
-  /** Ücretsiz yeniden başlatma. Yarım bırakılan oyunun skoru da rekora işlenir. */
+  /**
+   * Ücretsiz yeniden başlatma. Sonsuz modda yarım bırakılan oyunun skoru da rekora işlenir. Günlük ve
+   * haftalık modda aynı dönemin tahtası baştan açılır (dönem geçtiyse yeni dönemin tahtası).
+   */
   const restart = useCallback(() => {
     let nextRecords = records;
-    if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
-    const fresh = createGame({ seed: freshSeed() });
-    persistence.clearGame();
-    persistence.saveGame(fresh, EMPTY_META);
+    if (mode === "endless" && !state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
+    const fresh = newModeGame(mode, Date.now(), newGameId, freshSeed);
+    persistence.clearGame(mode);
+    persistence.saveGame(fresh.state, fresh.meta, mode);
     setRecords(nextRecords);
-    setState(fresh);
-    setMeta(EMPTY_META);
+    setState(fresh.state);
+    setMeta(fresh.meta);
     setLastMove(null);
-  }, [state, meta, records, persistence]);
+  }, [state, meta, records, persistence, mode]);
+
+  /** Mod değiştirir. Bırakılan modun oyunu kayıtlı kalır; dönülünce oradan sürer. */
+  const switchMode = useCallback(
+    (next: Mode) => {
+      if (next === mode) return;
+      persistence.saveGame(state, meta, mode);
+      const openTime = Date.now();
+      const game = openGame(persistence, next, openTime);
+      setMode(next);
+      setState(game.state);
+      setMeta(game.meta);
+      setLastMove(null);
+      setNotice(game.notice);
+      setNow(openTime);
+      setSettings((current) => {
+        const updated = { ...current, mode: next };
+        persistence.saveSettings(updated);
+        return updated;
+      });
+    },
+    [mode, state, meta, persistence],
+  );
 
   const updateSettings = useCallback(
     (patch: Partial<Omit<Settings, "version">>) => {
@@ -197,21 +238,23 @@ export function useWordsGame() {
   const eraseAll = useCallback(() => {
     persistence.clearAll();
     metrics.clear();
-    const fresh = createGame({ seed: freshSeed() });
+    const fresh = openGame(persistence, "endless", Date.now());
     setRecords(EMPTY_RECORDS);
     setSettings(DEFAULT_SETTINGS);
     setProgress(EMPTY_PROGRESS);
-    setState(fresh);
-    setMeta(EMPTY_META);
+    setMode("endless");
+    setState(fresh.state);
+    setMeta(fresh.meta);
     setLastMove(null);
     setNotice("noticeErased");
   }, [persistence, metrics]);
 
   const summary = useMemo(() => summarize(progress, now), [progress, now]);
 
-  const best = meta.assisted ? records.best : Math.max(records.best, state.score);
+  const best = meta.assisted || mode !== "endless" ? records.best : Math.max(records.best, state.score);
 
   return {
+    mode,
     state,
     meta,
     best,
@@ -225,6 +268,7 @@ export function useWordsGame() {
     updateSettings,
     eraseAll,
     claim,
+    switchMode,
     canPlaceAt: (slot: number, row: number, col: number) => canPlace(state, slot, row, col),
   };
 }

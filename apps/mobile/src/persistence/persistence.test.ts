@@ -132,15 +132,34 @@ describe("rekorlar ve ayarlar", () => {
 
   it("ayarlar kalıcıdır", () => {
     const store = memoryStore();
-    createPersistence(store).saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "en" });
-    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "en" });
+    createPersistence(store).saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "en", mode: "daily" });
+    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "en", mode: "daily" });
   });
 
   it("dil alanı olmayan eski ayar kaydı cihaz diline düşer; tanınmayan dil de", () => {
     const store = memoryStore({ [KEYS.settings]: JSON.stringify({ version: 1, haptics: false, tutorialSeen: true }) });
-    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "system" });
+    expect(createPersistence(store).loadSettings()).toEqual({ version: 1, haptics: false, tutorialSeen: true, locale: "system", mode: "endless" });
     store.set(KEYS.settings, JSON.stringify({ version: 1, haptics: true, tutorialSeen: false, locale: "de" }));
     expect(createPersistence(store).loadSettings().locale).toBe("system");
+  });
+
+  it("her mod kendi yuvasında: günlük oyun sonsuz oyunu ezmez, dönem ve kimlik geri okunur", () => {
+    const store = memoryStore();
+    const persistence = createPersistence(store);
+    const endless = playedGame(21, 2);
+    const daily = playedGame(22, 4);
+    persistence.saveGame(endless, EMPTY_META);
+    persistence.saveGame(daily, { longestWord: 4, assisted: false, gameId: "abc", period: 20794 }, "daily");
+    const reopened = createPersistence(store);
+    const e = reopened.loadGame();
+    const d = reopened.loadGame("daily");
+    expect(e.state && serializeState(e.state)).toBe(serializeState(endless));
+    expect(d.state && serializeState(d.state)).toBe(serializeState(daily));
+    expect(d.state ? d.meta : null).toEqual({ longestWord: 4, assisted: false, gameId: "abc", period: 20794 });
+    expect(reopened.loadGame("weekly").source).toBe("none");
+    reopened.clearGame("daily");
+    expect(reopened.loadGame("daily").source).toBe("none");
+    expect(reopened.loadGame().source).toBe("main");
   });
 
   it("ilerleme kaydedilir; bozuk kayıt boş ilerlemeyle başlar", () => {
@@ -162,7 +181,9 @@ describe("rekorlar ve ayarlar", () => {
     persistence.saveGame(playedGame(17, 2), EMPTY_META);
     persistence.saveGame(playedGame(17, 3), EMPTY_META);
     persistence.recordGameEnd(EMPTY_RECORDS, 100, false);
-    persistence.saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "tr" });
+    persistence.saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "tr", mode: "weekly" });
+    persistence.saveGame(playedGame(18, 2), { ...EMPTY_META, gameId: "g", period: 3 }, "daily");
+    persistence.saveGame(playedGame(18, 3), { ...EMPTY_META, gameId: "g", period: 3 }, "daily");
     persistence.saveProgress({ ...EMPTY_PROGRESS, xp: 300 });
     persistence.clearAll();
     expect(store.dump()).toEqual({});

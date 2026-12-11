@@ -2,9 +2,9 @@ import { applyMove, canPlace, createGame, type GameState, type MoveResult } from
 import { describe, expect, it } from "vitest";
 
 import { GAME_DICTIONARY } from "../game/dictionary";
-import { dayNumber, seasonNumber } from "./calendar";
-import { claimMission, EMPTY_PROGRESS, type Progress } from "./progress";
-import { afterMove, seasonDaysLeft, summarize } from "./session";
+import { dailySeed, dayNumber, seasonNumber } from "./calendar";
+import { claimMission, completeDaily, EMPTY_PROGRESS, type Progress } from "./progress";
+import { afterMove, openModeGame, seasonDaysLeft, summarize } from "./session";
 
 const at = (iso: string) => Date.parse(iso);
 const NOW = at("2026-12-07T12:00:00+03:00"); // pazartesi
@@ -86,5 +86,52 @@ describe("özet", () => {
     expect(seasonNumber(dayNumber(nextSeason))).toBe(seasonNumber(dayNumber(NOW)) + 1);
     expect(seasonDaysLeft(nextSeason)).toBe(28);
     expect(seasonDaysLeft(lastDay)).toBe(1);
+  });
+});
+
+describe("modlar", () => {
+  let n = 0;
+  const id = () => `id${++n}`;
+  const rnd = () => 12345;
+  const none = { state: null, source: "none" } as const;
+
+  it("günlük tahta herkeste aynı, ertesi gün farklı; sonsuz mod rastgele tohumla başlar", () => {
+    const a = openModeGame("daily", none, NOW, id, rnd);
+    const b = openModeGame("daily", none, NOW + 3_600_000, id, rnd);
+    const tomorrow = openModeGame("daily", none, NOW + DAY, id, rnd);
+    expect(a.state.seed).toBe(dailySeed(dayNumber(NOW)));
+    expect(b.state.seed).toBe(a.state.seed);
+    expect(tomorrow.state.seed).not.toBe(a.state.seed);
+    expect(a.meta.period).toBe(dayNumber(NOW));
+    expect(a.meta.gameId).not.toBe(b.meta.gameId);
+    const endless = openModeGame("endless", none, NOW, id, rnd);
+    expect(endless.state.seed).toBe(12345);
+    expect(endless.meta.period).toBeUndefined();
+  });
+
+  it("kayıtlı günlük oyun aynı gün sürer, ertesi gün yeni tahta açılır", () => {
+    const first = openModeGame("daily", none, NOW, id, rnd);
+    const loaded = { state: first.state, meta: first.meta, source: "main" } as const;
+    expect(openModeGame("daily", loaded, NOW + 3_600_000, id, rnd).resumed).toBe(true);
+    const next = openModeGame("daily", loaded, NOW + DAY, id, rnd);
+    expect(next.resumed).toBe(false);
+    expect(next.meta.period).toBe(dayNumber(NOW) + 1);
+  });
+
+  it("haftalık tahta hafta boyunca aynı", () => {
+    const mon = openModeGame("weekly", none, NOW, id, rnd);
+    const sun = openModeGame("weekly", none, NOW + 6 * DAY, id, rnd);
+    const nextMon = openModeGame("weekly", none, NOW + 7 * DAY, id, rnd);
+    expect(sun.state.seed).toBe(mon.state.seed);
+    expect(nextMon.state.seed).not.toBe(mon.state.seed);
+  });
+
+  it("günlük oyun bitince seri ve günlük ödül bir kez işlenir", () => {
+    let p: Progress = EMPTY_PROGRESS;
+    p = completeDaily(p, dayNumber(NOW), NOW);
+    expect(summarize(p, NOW).dailyDone).toBe(true);
+    expect(summarize(p, NOW).streak).toBe(1);
+    expect(completeDaily(p, dayNumber(NOW), NOW + 3_600_000).xp).toBe(p.xp);
+    expect(summarize(p, NOW + DAY).dailyDone).toBe(false);
   });
 });

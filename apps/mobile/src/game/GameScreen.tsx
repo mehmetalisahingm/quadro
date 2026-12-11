@@ -30,7 +30,7 @@ import { createTranslator, LOCALE_PREFERENCES, resolveLocale, type LocalePrefere
 import { deviceLanguage } from "../i18n/device";
 import { shareMessage } from "../i18n/share";
 import type { Metric, Period } from "../progress/missions";
-import type { MissionStatus } from "../progress/progress";
+import type { MissionStatus, Mode } from "../progress/progress";
 import type { ProgressSummary } from "../progress/session";
 import { palette, type Palette } from "../theme";
 import { describePiece, pieceSize, PieceView } from "./PieceView";
@@ -63,7 +63,8 @@ function useLayout(boardSize: number) {
 export function GameScreen() {
   const colors = palette(useColorScheme());
   const reduceMotion = useReducedMotion();
-  const { state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, canPlaceAt } = useWordsGame();
+  const { mode, state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, switchMode, canPlaceAt } =
+    useWordsGame();
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
   const step = cell + GAP;
@@ -248,9 +249,38 @@ export function GameScreen() {
         </Pressable>
       </View>
 
-      <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
-        {(notice ? t(notice) : null) ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
-      </Text>
+      <View style={styles.modes} accessibilityRole="tablist" accessibilityLabel={t("modes")}>
+        {MODES.map(({ id, label }) => {
+          const active = id === mode;
+          const done = id === "daily" && progress.dailyDone;
+          return (
+            <Pressable
+              key={id}
+              onPress={() => {
+                setSelected(null);
+                switchMode(id);
+              }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={done ? t("modeDone", { mode: t(label) }) : t(label)}
+              style={[styles.modeChip, { borderColor: active ? colors.ink : colors.line, backgroundColor: active ? colors.ink : "transparent" }]}
+            >
+              <Text style={[styles.small, { color: active ? colors.canvas : colors.ink, fontWeight: active ? "700" : "400" }]}>
+                {t(label)}
+                {done ? " ✓" : ""}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {!notice && lastWords.length === 0 && state.moveCount === 0 && mode !== "endless" ? (
+        <Text style={[styles.hint, { color: colors.muted }]}>{t(mode === "daily" ? "modeHintDaily" : "modeHintWeekly")}</Text>
+      ) : (
+        <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
+          {(notice ? t(notice) : null) ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
+        </Text>
+      )}
 
       <View ref={boardRef} onLayout={measureBoard} style={[styles.board, { gap: GAP }]} accessibilityLabel={t("boardLabel", { size })}>
         {state.board.map((row, r) => (
@@ -410,6 +440,7 @@ export function GameScreen() {
             {t("overBody", { score: state.score, words: state.wordCount, best })}
             {records.bestAssisted > 0 ? t("overAssisted", { best: records.bestAssisted }) : ""}
           </Text>
+          {mode === "daily" && progress.dailyDone ? <Text style={[styles.cardText, { color: colors.accent }]}>{t("overDailyDone")}</Text> : null}
           <View style={styles.actions}>
             <Pressable onPress={restart} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
               <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("playAgain")}</Text>
@@ -530,6 +561,12 @@ function TraySlot({ piece, slot, cell, slotSize, trayCell, trayGap, colors, t, s
   );
 }
 
+const MODES: readonly { id: Mode; label: MessageKey }[] = [
+  { id: "endless", label: "modeEndless" },
+  { id: "daily", label: "modeDaily" },
+  { id: "weekly", label: "modeWeekly" },
+];
+
 const MISSION_TEXT: Readonly<Record<Metric, MessageKey>> = {
   moves: "missionMoves",
   words: "missionWords",
@@ -578,6 +615,7 @@ function ProgressSection({
         <View style={[styles.barFill, { backgroundColor: colors.accent, width: `${Math.round((progress.levelXp / progress.levelSpan) * 100)}%` }]} />
       </View>
       <Text style={[styles.small, { color: colors.muted }]}>{t("progressSeason", { xp: progress.seasonXp, count: progress.seasonDaysLeft })}</Text>
+      <Text style={[styles.small, { color: colors.muted }]}>{t("progressStreak", { count: progress.streak, best: progress.bestStreak })}</Text>
       <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("missionsDaily")}</Text>
       {progress.missions.daily.map((m) => row("daily", m))}
       <Text style={[styles.small, { color: colors.ink, fontWeight: "700" }]}>{t("missionsWeekly")}</Text>
@@ -588,6 +626,8 @@ function ProgressSection({
 
 const styles = StyleSheet.create({
   progress: { gap: 4 },
+  modes: { width: "100%", maxWidth: 520, flexDirection: "row", gap: 8 },
+  modeChip: { flex: 1, minHeight: TOUCH_MIN, borderWidth: 1, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   missionText: { flex: 1, paddingRight: 8 },
   claim: { paddingHorizontal: 12 },
   bar: { height: 6, borderRadius: 3, overflow: "hidden" },
@@ -600,7 +640,8 @@ const styles = StyleSheet.create({
   score: { fontSize: 32, fontWeight: "700", fontVariant: ["tabular-nums"] },
   gain: { fontSize: 13, fontWeight: "700" },
   toggle: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: TOUCH_MIN, justifyContent: "center" },
-  words: { minHeight: 20, fontSize: 14, fontWeight: "700", letterSpacing: 1 },
+  words: { minHeight: 20, fontSize: 14, fontWeight: "700", letterSpacing: 1, maxWidth: 520, textAlign: "center" },
+  hint: { minHeight: 20, width: "100%", maxWidth: 520, fontSize: 12, lineHeight: 16, textAlign: "center" },
   board: { alignItems: "center" },
   row: { flexDirection: "row" },
   cell: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
