@@ -12,7 +12,7 @@ export { parseState, replay, serializeState } from "./replay";
 export type { ReplayAction, ReplayLog, ReplayOutcome } from "./replay";
 export { clearedCells, findWords, scoreWords } from "./words";
 export type { Dictionary, FoundWord } from "./words";
-export { createTrieDictionary, loadDictionaryAsset, normalizeWord, TURKISH_ALPHABET } from "./dictionary";
+export { createSortedDictionary, createTrieDictionary, loadDictionaryAsset, normalizeWord, TURKISH_ALPHABET } from "./dictionary";
 export type { AssetCheck, DictionaryAsset, PrefixDictionary } from "./dictionary";
 export { createWeightedSource } from "./pieces";
 export { createWordSource } from "./wordSource";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createTrieDictionary, loadDictionaryAsset, normalizeWord, type DictionaryAsset } from "./dictionary";
+import { createSortedDictionary, createTrieDictionary, loadDictionaryAsset, normalizeWord, type DictionaryAsset } from "./dictionary";
 import { seedFromString } from "./random";
 
 describe("Türkçe normalizasyon", () => {
@@ -93,5 +93,18 @@ describe("sözlük dosyası", () => {
     expect(loadDictionaryAsset({ ...asset, words: long, count: 2, checksum: seedFromString(long) })).toMatchObject({ ok: false, reason: "length:1" });
     expect(loadDictionaryAsset({ ...asset, format: "other" })).toMatchObject({ ok: false, reason: "format" });
     expect(loadDictionaryAsset(null)).toMatchObject({ ok: false });
+  });
+});
+
+describe("sıralı sözlük", () => {
+  it("trie ile aynı cevapları verir", () => {
+    const words = ["ARA", "ARABA", "ARI", "KAN", "KANAL", "KANAT", "ŞEKER", "ÇAY", "İNCİ"];
+    const sorted = [...words].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const a = createSortedDictionary(sorted);
+    const b = createTrieDictionary(words);
+    for (const q of ["ARA", "AR", "ARAB", "ARABAL", "KANA", "KANAL", "KANALI", "Ş", "ŞEK", "ÇA", "İN", "Z", "", "ÇAYLAR"]) {
+      expect([q, a.has(q), a.hasPrefix(q)]).toEqual([q, b.has(q), b.hasPrefix(q)]);
+    }
+    expect(a.size).toBe(b.size);
   });
 });

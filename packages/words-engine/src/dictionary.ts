@@ -73,6 +73,35 @@ export function createTrieDictionary(words: Iterable<string>): PrefixDictionary 
   };
 }
 
+/**
+ * Sıralı, tekil, normalleştirilmiş listeden sözlük: ikili arama. Bellekte yalnız liste durur, trie
+ * düğümleri yok. 200 bin kelimelik sözlükte trie ~85 MB tutarken bu, metnin kendisi kadar yer kaplar.
+ * Liste kod noktası sırasında olmalıdır (derlenmiş sözlük dosyası öyledir); denetimi çağıran yapar.
+ */
+export function createSortedDictionary(sorted: readonly string[]): PrefixDictionary {
+  const lowerBound = (text: string): number => {
+    let lo = 0;
+    let hi = sorted.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (sorted[mid]! < text) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  return {
+    has: (word) => {
+      const i = lowerBound(word);
+      return i < sorted.length && sorted[i] === word;
+    },
+    hasPrefix: (prefix) => {
+      const i = lowerBound(prefix);
+      return i < sorted.length && sorted[i]!.startsWith(prefix);
+    },
+    size: sorted.length,
+  };
+}
+
 /** Derlenmiş sözlük dosyasının biçimi. Kelimeler sıralı, `\n` ile birleştirilmiş tek metin. */
 export type DictionaryAsset = {
   readonly format: "quadro-words-dictionary";
@@ -91,7 +120,7 @@ export type DictionaryAsset = {
 
 export type AssetCheck = { ok: true; asset: DictionaryAsset; dictionary: PrefixDictionary } | { ok: false; reason: string };
 
-/** Sözlük dosyasını doğrular ve trie'ye çevirir. Hiçbir alana körü körüne güvenilmez. */
+/** Sözlük dosyasını doğrular ve sözlüğe çevirir. Hiçbir alana körü körüne güvenilmez. */
 export function loadDictionaryAsset(value: unknown): AssetCheck {
   if (!value || typeof value !== "object") return { ok: false, reason: "not-an-object" };
   const asset = value as Partial<DictionaryAsset>;
@@ -112,5 +141,6 @@ export function loadDictionaryAsset(value: unknown): AssetCheck {
     if (length < min || length > max) return { ok: false, reason: `length:${index}` };
     if (index > 0 && list[index - 1]! >= word) return { ok: false, reason: `order:${index}` };
   }
-  return { ok: true, asset: asset as DictionaryAsset, dictionary: createTrieDictionary(list) };
+  // Sıra ve tekillik yukarıda denetlendi: ikili arama güvenli.
+  return { ok: true, asset: asset as DictionaryAsset, dictionary: createSortedDictionary(list) };
 }
