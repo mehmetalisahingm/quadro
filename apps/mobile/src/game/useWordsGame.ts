@@ -2,6 +2,7 @@ import {
   applyMove,
   canPlace,
   createGame,
+  JOKER,
   rotate,
   shuffle,
   type GameState,
@@ -107,16 +108,18 @@ export function useWordsGame() {
   }, [notice]);
 
   const tryPlace = useCallback(
-    (slot: number, row: number, col: number): MoveResult | null => {
+    (slot: number, row: number, col: number, letter?: string): MoveResult | null => {
       if (!canPlace(state, slot, row, col)) return null;
-      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY, GAME_SOURCE);
+      // Joker taşının harfi (#215) oyuncu tarafından seçilip buraya verilir.
+      const outcome = applyMove(state, letter ? { slot, row, col, letter } : { slot, row, col }, GAME_DICTIONARY, GAME_SOURCE);
       if (!outcome.ok) return null;
       // Silinen harfleri animasyon için yerleştirme sonrası (silme öncesi) tahtadan topla.
       const piece = state.tray[slot];
       const clearedLetters = outcome.result.cleared.map((p) => {
         const placedIndex = outcome.result.placed.findIndex((q) => q.row === p.row && q.col === p.col);
-        const letter = placedIndex >= 0 ? (piece?.cells[placedIndex]?.letter ?? "") : (state.board[p.row]?.[p.col] ?? "");
-        return { ...p, letter };
+        const pieceLetter = placedIndex >= 0 ? (piece?.cells[placedIndex]?.letter ?? "") : null;
+        const shown = pieceLetter === null ? (state.board[p.row]?.[p.col] ?? "") : pieceLetter === JOKER ? (letter ?? "") : pieceLetter;
+        return { ...p, letter: shown };
       });
 
       const lengths = outcome.result.words.map((w) => w.word.length);

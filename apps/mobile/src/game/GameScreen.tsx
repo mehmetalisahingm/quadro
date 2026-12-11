@@ -1,4 +1,4 @@
-import type { Piece } from "@quadro/words-engine";
+import { isJokerPiece, TURKISH_ALPHABET, type Piece } from "@quadro/words-engine";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
@@ -69,6 +69,8 @@ export function GameScreen() {
   const step = cell + GAP;
 
   const [selected, setSelected] = useState<number | null>(null);
+  /** Joker taşı konulacak yer: harf seçilene kadar bekler (#215). */
+  const [pendingJoker, setPendingJoker] = useState<{ slot: number; row: number; col: number } | null>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [dragSlot, setDragSlot] = useState<number | null>(null);
   const [panel, setPanel] = useState<"closed" | "open" | "confirm-new" | "confirm-erase">("closed");
@@ -118,8 +120,14 @@ export function GameScreen() {
     [haptics],
   );
 
-  const place = (slot: number, row: number, col: number): boolean => {
-    const result = tryPlace(slot, row, col);
+  const place = (slot: number, row: number, col: number, letter?: string): boolean => {
+    const piece = state.tray[slot];
+    if (piece && isJokerPiece(piece) && !letter) {
+      // Harf seçilmeden joker konmaz: seçim ekranı açılır; vazgeçilirse taş tepside kalır.
+      setPendingJoker({ slot, row, col });
+      return true;
+    }
+    const result = tryPlace(slot, row, col, letter);
     if (!result) return false;
     setSelected(null);
     dismissTutorial();
@@ -363,6 +371,33 @@ export function GameScreen() {
         </View>
       ) : null}
 
+      {pendingJoker ? (
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
+          <Text style={[styles.overTitle, { color: colors.ink }]}>{t("jokerTitle")}</Text>
+          <Text style={[styles.cardText, { color: colors.muted }]}>{t("jokerBody")}</Text>
+          <View style={styles.jokerGrid}>
+            {[...TURKISH_ALPHABET].map((l) => (
+              <Pressable
+                key={l}
+                onPress={() => {
+                  const target = pendingJoker;
+                  setPendingJoker(null);
+                  if (!place(target.slot, target.row, target.col, l)) buzz("fail");
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t("jokerLetter", { letter: l })}
+                style={[styles.jokerKey, { backgroundColor: colors.tile, borderColor: colors.tileEdge }]}
+              >
+                <Text style={[styles.buttonText, { color: colors.tileInk }]}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable onPress={() => setPendingJoker(null)} accessibilityRole="button" style={[styles.button, styles.outline, { borderColor: colors.ink }]}>
+            <Text style={[styles.buttonText, { color: colors.ink }]}>{t("cancel")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {panel !== "closed" ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
           {panel === "open" ? (
@@ -581,6 +616,8 @@ const styles = StyleSheet.create({
   cellLetter: { fontWeight: "700" },
   flash: { alignItems: "center", justifyContent: "center" },
   shuffle: { alignSelf: "center" },
+  jokerGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" },
+  jokerKey: { width: TOUCH_MIN, height: TOUCH_MIN, borderWidth: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   goldStar: { position: "absolute", top: 1, right: 3 },
   trayActions: { flexDirection: "row", gap: 10, justifyContent: "center" },
   tray: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: TRAY_GAP, marginTop: 8 },

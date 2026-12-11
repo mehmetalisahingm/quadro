@@ -15,7 +15,7 @@ export function pieceSize(piece: Piece): { rows: number; cols: number } {
 /** Okuma sırasındaki harfler ve şekil: ekran okuyucu etiketi için. */
 export function describePiece(piece: Piece, t: Translate, slot: number): string {
   const { rows, cols } = pieceSize(piece);
-  const letters = piece.cells.map((c) => (c.gold ? `${c.letter} (${t("gold")})` : c.letter)).join(" ");
+  const letters = piece.cells.map((c) => (c.letter === "*" ? t("joker") : c.gold ? `${c.letter} (${t("gold")})` : c.letter)).join(" ");
   const shape = piece.cells.length === 1 ? t("shapeSingle") : rows === 1 ? t("shapeHorizontal") : cols === 1 ? t("shapeVertical") : t("shapeCorner");
   return t("pieceLabel", { n: slot + 1, letters, shape });
 }
@@ -44,7 +44,7 @@ export function PieceView({ piece, cell, gap, colors, dimmed = false }: Props) {
             },
           ]}
         >
-          <Text style={[styles.letter, { fontSize: cell * 0.5, color: c.gold ? GOLD.ink : colors.tileInk }]}>{c.letter}</Text>
+          <Text style={[styles.letter, { fontSize: cell * 0.5, color: c.gold ? GOLD.ink : colors.tileInk }]}>{c.letter === "*" ? "?" : c.letter}</Text>
           {c.gold ? <Text style={[styles.star, { fontSize: Math.max(7, cell * 0.22), color: GOLD.star }]}>★</Text> : null}
         </View>
       ))}

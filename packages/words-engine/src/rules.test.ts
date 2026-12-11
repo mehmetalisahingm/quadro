@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Cell } from "./board";
 import type { EngineConfig } from "./config";
 import { applyMove, createGame, type GameState } from "./game";
-import { makePiece, type PieceSource, type ShapeId } from "./pieces";
+import { isJokerPiece, makePiece, type PieceSource, type ShapeId } from "./pieces";
 import { parseState, replay, serializeState } from "./replay";
 import type { Dictionary } from "./words";
 
@@ -183,9 +183,11 @@ describe("determinizm, replay ve kayıt", () => {
     for (let i = 0; i < 5; i++) {
       const slot = 0;
       const target = (() => {
+        // Joker (#215) gelirse harf seçilmelidir.
+        const letter = isJokerPiece(state.tray[slot]!) ? { letter: "A" } : {};
         for (let row = 0; row < 7; row++) for (let col = 0; col < 7; col++) {
-          const outcome = applyMove(state, { slot, row, col }, dict());
-          if (outcome.ok) return { move: { slot, row, col }, next: outcome.state };
+          const outcome = applyMove(state, { slot, row, col, ...letter }, dict());
+          if (outcome.ok) return { move: { slot, row, col, ...letter }, next: outcome.state };
         }
         throw new Error("hamle yok");
       })();
