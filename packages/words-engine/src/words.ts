@@ -28,7 +28,8 @@ type Candidate = { word: string; from: number; to: number; cells: Position[] };
  * Yeni yerleştirilen hücrelere dokunan kelimeleri bulur (kurallar: config.ts V1, V2).
  *
  * Her doğrultuda, yeni hücre içeren her çizgide, dolu hücrelerin kesintisiz dizileri taranır.
- * Aday = sözlükte olan, en az minWordLength uzunlukta ve en az bir yeni hücre içeren alt dizi.
+ * Aday = sözlükte olan, en az minWordLength uzunlukta ve en az bir yeni hücre içeren alt dizi. Kural açıksa
+ * (requireBoardLetter, V4) en az bir eski hücre de içermelidir.
  * Adaylar uzunluk (büyükten küçüğe), sonra başlangıç (küçükten büyüğe) sırasıyla açgözlü
  * seçilir; seçilenle çakışan aday atlanır. Sonuç tamamen deterministiktir.
  */
@@ -63,6 +64,7 @@ export function findWords(
             for (let to = from + config.minWordLength; to <= run.length; to++) {
               const slice = run.slice(from, to);
               if (!slice.some((p) => placedKeys.has(key(p)))) continue;
+              if (config.requireBoardLetter && slice.every((p) => placedKeys.has(key(p)))) continue;
               const word = slice.map((p) => board[p.row]![p.col]!).join("");
               if (dictionary.has(word)) candidates.push({ word, from: runStart + from, to: runStart + to, cells: slice });
             }

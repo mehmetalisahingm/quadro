@@ -22,7 +22,7 @@ import {
   type Settings,
 } from "../persistence/persistence";
 import type { MessageKey } from "../i18n";
-import { GAME_DICTIONARY } from "./dictionary";
+import { GAME_DICTIONARY, GAME_SOURCE } from "./dictionary";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
 
@@ -54,7 +54,7 @@ function boot(): Boot {
   return {
     persistence,
     metrics: createMetricsRecorder(deviceStore),
-    state: loaded.state ?? createGame({ seed: freshSeed() }),
+    state: loaded.state ?? createGame({ seed: freshSeed(), source: GAME_SOURCE }),
     meta: loaded.state ? loaded.meta : EMPTY_META,
     records: persistence.loadRecords(),
     settings: persistence.loadSettings(),
@@ -104,7 +104,7 @@ export function useWordsGame() {
   const tryPlace = useCallback(
     (slot: number, row: number, col: number): MoveResult | null => {
       if (!canPlace(state, slot, row, col)) return null;
-      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY);
+      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY, GAME_SOURCE);
       if (!outcome.ok) return null;
       // Silinen harfleri animasyon için yerleştirme sonrası (silme öncesi) tahtadan topla.
       const piece = state.tray[slot];
@@ -136,7 +136,7 @@ export function useWordsGame() {
   const restart = useCallback(() => {
     let nextRecords = records;
     if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
-    const fresh = createGame({ seed: freshSeed() });
+    const fresh = createGame({ seed: freshSeed(), source: GAME_SOURCE });
     persistence.clearGame();
     persistence.saveGame(fresh, EMPTY_META);
     setRecords(nextRecords);
@@ -160,7 +160,7 @@ export function useWordsGame() {
   const eraseAll = useCallback(() => {
     persistence.clearAll();
     metrics.clear();
-    const fresh = createGame({ seed: freshSeed() });
+    const fresh = createGame({ seed: freshSeed(), source: GAME_SOURCE });
     setRecords(EMPTY_RECORDS);
     setSettings(DEFAULT_SETTINGS);
     setState(fresh);

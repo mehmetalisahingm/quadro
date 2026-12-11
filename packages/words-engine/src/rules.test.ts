@@ -54,6 +54,32 @@ describe("yerleştirme", () => {
 });
 
 describe("kelime bulma ve silme", () => {
+  it("V4: yalnız yeni parçadan oluşan kelime silinmez; tahtadaki harfle kurulan silinir", () => {
+    const alone = game([["h3", "KAN"]], []);
+    const placed = applyMove(alone.state, { slot: 0, row: 2, col: 2 }, dict("KAN"), alone.source);
+    expect(placed.ok && placed.result.words).toEqual([]);
+    expect(placed.ok && placed.state.board[2]!.slice(2, 5)).toEqual(["K", "A", "N"]);
+
+    const built = game([["single", "N"]], ["KA.....", ...EMPTY7.slice(1)]);
+    const out = applyMove(built.state, { slot: 0, row: 0, col: 2 }, dict("KAN"), built.source);
+    expect(out.ok && out.result.words.map((w) => w.word)).toEqual(["KAN"]);
+  });
+
+  it("V4: parça kelimenin bir kısmı, tahta bir kısmıysa sayılır (AR + TI = ARTI)", () => {
+    const { state, source } = game([["h2", "TI"]], ["AR.....", ...EMPTY7.slice(1)]);
+    const out = applyMove(state, { slot: 0, row: 0, col: 2 }, dict("ARTI"), source);
+    expect(out.ok && out.result.words.map((w) => w.word)).toEqual(["ARTI"]);
+  });
+
+  it("V4 alanı olmayan eski kayıtlarda kural kapalıdır (süren oyunlar eski kuralla biter)", () => {
+    const { state, source } = game([["h3", "KAN"]], []);
+    const { requireBoardLetter, ...oldConfig } = state.config;
+    expect(requireBoardLetter).toBe(true);
+    const legacy = { ...state, config: oldConfig };
+    const out = applyMove(legacy, { slot: 0, row: 2, col: 2 }, dict("KAN"), source);
+    expect(out.ok && out.result.words.map((w) => w.word)).toEqual(["KAN"]);
+  });
+
   it("yatay kelime silinir, puan 10 × uzunluk²; yerçekimi yok", () => {
     const { state, source } = game([["single", "E"]], ["KAL....", "XYZ....", ...EMPTY7.slice(2)]);
     const outcome = applyMove(state, { slot: 0, row: 0, col: 3 }, dict("KALE"), source);

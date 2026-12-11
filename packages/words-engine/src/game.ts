@@ -51,8 +51,10 @@ function emptyBoard(size: number): Cell[][] {
   return Array.from({ length: size }, () => Array.from({ length: size }, (): Cell => null));
 }
 
-function drawPiece(state: { rng: number; nextPieceId: number; moveCount: number }, source: PieceSource) {
-  const drawn = source(state.rng, { id: state.nextPieceId, moveCount: state.moveCount });
+type DrawInput = { rng: number; nextPieceId: number; moveCount: number; board: readonly (readonly Cell[])[]; tray: readonly Piece[]; minWordLength: number };
+
+function drawPiece(state: DrawInput, source: PieceSource) {
+  const drawn = source(state.rng, { id: state.nextPieceId, moveCount: state.moveCount, board: state.board, tray: state.tray, minWordLength: state.minWordLength });
   return { piece: drawn.piece, rng: drawn.rng, nextPieceId: state.nextPieceId + 1 };
 }
 
@@ -61,8 +63,9 @@ export function createGame({ seed, config: overrides, source = naivePieceSource 
   let rng = seed >>> 0;
   let nextPieceId = 1;
   const tray: Piece[] = [];
+  const board = emptyBoard(config.boardSize);
   for (let slot = 0; slot < config.trayCapacity; slot++) {
-    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0 }, source);
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0, board, tray, minWordLength: config.minWordLength }, source);
     tray.push(drawn.piece);
     rng = drawn.rng;
     nextPieceId = drawn.nextPieceId;
@@ -71,7 +74,7 @@ export function createGame({ seed, config: overrides, source = naivePieceSource 
     version: ENGINE_VERSION,
     seed: seed >>> 0,
     config,
-    board: emptyBoard(config.boardSize),
+    board,
     tray,
     rng,
     nextPieceId,
@@ -154,7 +157,11 @@ export function applyMove(
   for (const p of cleared) board[p.row]![p.col] = null;
   const points = scoreWords(words, state.config);
 
-  const drawn = drawPiece({ rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1 }, source);
+  const others = state.tray.filter((_, slot) => slot !== move.slot);
+  const drawn = drawPiece(
+    { rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1, board, tray: others, minWordLength: state.config.minWordLength },
+    source,
+  );
   const tray = state.tray.map((p, slot) => (slot === move.slot ? drawn.piece : p));
 
   const next: GameState = {
