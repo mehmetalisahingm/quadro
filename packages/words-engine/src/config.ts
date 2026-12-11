@@ -32,6 +32,12 @@ export type EngineConfig = {
   readonly maxShuffles?: number;
   /** Parça döndürme (#215): ücretsiz, hamle sayılmaz. Eski kayıtlarda alan yok: kapalı. */
   readonly allowRotation?: boolean;
+  /**
+   * Altın harf (#215): çekilen parçanın bu olasılıkla bir harfi altın olur; altın harfi içeren kelimenin
+   * puanı goldMultiplier ile çarpılır. Eski kayıtlarda alan yok: kapalı.
+   */
+  readonly goldRate?: number;
+  readonly goldMultiplier?: number;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -47,6 +53,8 @@ export const DEFAULT_CONFIG: EngineConfig = {
   shuffleWordLength: 6,
   maxShuffles: 3,
   allowRotation: true,
+  goldRate: 0.1,
+  goldMultiplier: 2,
   lengthFactor: 10,
   comboStep: 0.5,
 };

@@ -51,6 +51,8 @@ export const tr = {
   noticeBackup: "Son kayıt okunamadı; bir önceki hamleden devam ediliyor.",
   noticeCorrupt: "Kayıtlı oyun okunamadı; yeni oyun başlatıldı.",
   noticeErased: "Kayıtlı veriler silindi.",
+  gold: "altın",
+  goldWord: "★ Altın harf: puan ×2",
   rotate: "Döndür ↻",
   rotateHint: "Seçili parçayı saat yönünde çevirir. Ücretsizdir, hamle sayılmaz.",
   shuffle: "Karıştır ({count})",

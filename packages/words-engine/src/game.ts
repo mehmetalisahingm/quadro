@@ -1,6 +1,7 @@
 import type { Board, Cell, Position } from "./board";
 import { resolveConfig, type EngineConfig } from "./config";
 import { naivePieceSource, rotatePiece, type Piece, type PieceSource } from "./pieces";
+import { randomStep } from "./random";
 import { clearedCells, findWords, scoreWords, type Dictionary, type FoundWord } from "./words";
 
 /** Motorun sürümü: snapshot ve replay kayıtları bu değeri taşır. Kural değişince artar. */
@@ -25,6 +26,8 @@ export type GameState = {
   readonly rescueUsed: boolean;
   /** Skor kurtarma yardımıyla mı alındı: destekli skor ayrı rekora yazılır (#202). */
   readonly assisted: boolean;
+  /** Tahtadaki altın harflerin konumları ("satır:sütun", #215). Eski kayıtlarda yok: boş. */
+  readonly gold?: readonly string[];
   /** Kazanılmış, kullanılmamış karıştırma hakkı (#215). Eski kayıtlarda yok: 0. */
   readonly shuffles?: number;
 };
@@ -53,12 +56,26 @@ function emptyBoard(size: number): Cell[][] {
   return Array.from({ length: size }, () => Array.from({ length: size }, (): Cell => null));
 }
 
-type DrawInput = { rng: number; nextPieceId: number; moveCount: number; board: readonly (readonly Cell[])[]; tray: readonly Piece[]; minWordLength: number };
+type DrawInput = { rng: number; nextPieceId: number; moveCount: number; board: readonly (readonly Cell[])[]; tray: readonly Piece[]; minWordLength: number; goldRate?: number | undefined };
 
 function drawPiece(state: DrawInput, source: PieceSource) {
   const drawn = source(state.rng, { id: state.nextPieceId, moveCount: state.moveCount, board: state.board, tray: state.tray, minWordLength: state.minWordLength });
-  return { piece: drawn.piece, rng: drawn.rng, nextPieceId: state.nextPieceId + 1 };
+  let { piece, rng } = drawn;
+  // Altın harf: üreticiden bağımsız, oyunun üretecinden (belirlenimci). Ayar yoksa üreteç ilerlemez.
+  if (state.goldRate) {
+    const roll = randomStep(rng);
+    rng = roll.state;
+    if (roll.value < state.goldRate) {
+      const which = randomStep(rng);
+      rng = which.state;
+      const index = Math.min(piece.cells.length - 1, Math.floor(which.value * piece.cells.length));
+      piece = { ...piece, cells: piece.cells.map((c, i) => (i === index ? { ...c, gold: true as const } : c)) };
+    }
+  }
+  return { piece, rng, nextPieceId: state.nextPieceId + 1 };
 }
+
+const posKey = (p: Position) => `${p.row}:${p.col}`;
 
 export function createGame({ seed, config: overrides, source = naivePieceSource }: CreateGameOptions): GameState {
   const config = resolveConfig(overrides);
@@ -67,7 +84,7 @@ export function createGame({ seed, config: overrides, source = naivePieceSource 
   const tray: Piece[] = [];
   const board = emptyBoard(config.boardSize);
   for (let slot = 0; slot < config.trayCapacity; slot++) {
-    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0, board, tray, minWordLength: config.minWordLength }, source);
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0, board, tray, minWordLength: config.minWordLength, goldRate: config.goldRate }, source);
     tray.push(drawn.piece);
     rng = drawn.rng;
     nextPieceId = drawn.nextPieceId;
@@ -169,14 +186,26 @@ export function applyMove(
     board[p.row]![p.col] = cell.letter;
   });
 
-  const words = findWords(board, placed, dictionary, state.config);
+  // Altın harfler: konulan parçanınkiler tahtaya eklenir; altın harf içeren kelimenin puanı katlanır.
+  const goldBefore = new Set(state.gold ?? []);
+  piece.cells.forEach((cell, index) => {
+    if (cell.gold) goldBefore.add(posKey(placed[index]!));
+  });
+  const multiplier = state.config.goldMultiplier ?? 1;
+  const words = findWords(board, placed, dictionary, state.config).map((w) =>
+    multiplier > 1 && w.cells.some((p) => goldBefore.has(posKey(p))) ? { ...w, points: w.points * multiplier, gold: true as const } : w,
+  );
   const cleared = clearedCells(words);
-  for (const p of cleared) board[p.row]![p.col] = null;
+  for (const p of cleared) {
+    board[p.row]![p.col] = null;
+    goldBefore.delete(posKey(p));
+  }
   const points = scoreWords(words, state.config);
+  const gold = [...goldBefore].sort();
 
   const others = state.tray.filter((_, slot) => slot !== move.slot);
   const drawn = drawPiece(
-    { rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1, board, tray: others, minWordLength: state.config.minWordLength },
+    { rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1, board, tray: others, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate },
     source,
   );
   const tray = state.tray.map((p, slot) => (slot === move.slot ? drawn.piece : p));
@@ -187,6 +216,7 @@ export function applyMove(
   const next: GameState = {
     ...state,
     ...(minShuffle ? { shuffles } : {}),
+    ...(state.config.goldRate || state.gold !== undefined || gold.length > 0 ? { gold } : {}),
     board,
     tray,
     rng: drawn.rng,
@@ -231,7 +261,7 @@ export function shuffle(state: GameState, source: PieceSource = naivePieceSource
   let nextPieceId = state.nextPieceId;
   const tray: Piece[] = [];
   for (let slot = 0; slot < state.tray.length; slot++) {
-    const drawn = drawPiece({ rng, nextPieceId, moveCount: state.moveCount, board: state.board, tray, minWordLength: state.config.minWordLength }, source);
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: state.moveCount, board: state.board, tray, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate }, source);
     tray.push(drawn.piece);
     rng = drawn.rng;
     nextPieceId = drawn.nextPieceId;
