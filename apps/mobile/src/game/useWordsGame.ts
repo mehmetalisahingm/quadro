@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { createMetricsRecorder, type MetricsRecorder } from "../metrics/metrics";
 import { deviceStore } from "../persistence/deviceStore";
 import {
   createPersistence,
@@ -48,6 +49,7 @@ function openGame(persistence: Persistence, mode: Mode, nowMs: number) {
 type Boot = {
   persistence: Persistence;
   mode: Mode;
+  metrics: MetricsRecorder;
   state: GameState;
   meta: GameMeta;
   records: Records;
@@ -64,6 +66,7 @@ function boot(): Boot {
   return {
     persistence,
     mode: settings.mode,
+    metrics: createMetricsRecorder(deviceStore),
     state: game.state,
     meta: game.meta,
     records: persistence.loadRecords(),
@@ -79,7 +82,7 @@ function boot(): Boot {
  */
 export function useWordsGame() {
   const [initial] = useState(boot);
-  const { persistence } = initial;
+  const { persistence, metrics } = initial;
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [state, setState] = useState<GameState>(initial.state);
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
@@ -108,11 +111,17 @@ export function useWordsGame() {
     latest.current = { state, meta, mode };
   });
   useEffect(() => {
+    metrics.foreground();
     const subscription = AppState.addEventListener("change", (next) => {
-      if (next !== "active") persistence.saveGame(latest.current.state, latest.current.meta, latest.current.mode);
+      if (next === "active") {
+        metrics.foreground();
+        return;
+      }
+      persistence.saveGame(latest.current.state, latest.current.meta, latest.current.mode);
+      metrics.background();
     });
     return () => subscription.remove();
-  }, [persistence]);
+  }, [persistence, metrics]);
 
   useEffect(() => {
     if (!notice) return;
@@ -149,6 +158,8 @@ export function useWordsGame() {
       }
       persistence.saveProgress(nextProgress);
 
+      metrics.move(lengths.length, outcome.state.over);
+
       setState(outcome.state);
       setMeta(nextMeta);
       setRecords(nextRecords);
@@ -158,7 +169,7 @@ export function useWordsGame() {
       setLastMove({ result: outcome.result, id: moveId.current, clearedLetters });
       return outcome.result;
     },
-    [state, meta, records, progress, persistence, mode],
+    [state, meta, records, progress, persistence, mode, metrics],
   );
 
   /** Tamamlanan görevin XP ödülü. Bitmemiş ya da alınmış görev durumu değiştirmez. */
@@ -226,6 +237,7 @@ export function useWordsGame() {
   /** Cihazdaki tüm Quadro Words verisini siler ve temiz bir oyunla başlar. */
   const eraseAll = useCallback(() => {
     persistence.clearAll();
+    metrics.clear();
     const fresh = openGame(persistence, "endless", Date.now());
     setRecords(EMPTY_RECORDS);
     setSettings(DEFAULT_SETTINGS);
@@ -235,7 +247,7 @@ export function useWordsGame() {
     setMeta(fresh.meta);
     setLastMove(null);
     setNotice("noticeErased");
-  }, [persistence]);
+  }, [persistence, metrics]);
 
   const summary = useMemo(() => summarize(progress, now), [progress, now]);
 
