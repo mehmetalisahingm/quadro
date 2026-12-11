@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "id": "q-026",
   "date": "2027-01-03",
   "language": "tr",
@@ -10,51 +10,51 @@
   "groups": [
     {
       "id": "q026-g1",
-      "title": "BANYODA KULLANILANLAR",
+      "title": "ŞERBETLİ TATLILAR",
       "words": [
         {
           "id": "q026-w01",
-          "text": "HAVLU"
+          "text": "BAKLAVA"
         },
         {
           "id": "q026-w02",
-          "text": "SABUN"
+          "text": "KÜNEFE"
         },
         {
           "id": "q026-w03",
-          "text": "LİF"
+          "text": "REVANİ"
         },
         {
           "id": "q026-w04",
-          "text": "BORNOZ"
+          "text": "TULUMBA"
         }
       ],
       "difficulty": 1,
-      "explanation": "Havlu, sabun, lif ve bornoz yıkanırken veya sonrasında kullanılan eşyalardır."
+      "explanation": "Baklava, künefe, revani ve tulumba pişirildikten sonra şerbetle tatlandırılan tatlılardır."
     },
     {
       "id": "q026-g2",
-      "title": "FOTOĞRAF ÇEKİMİ TERİMLERİ",
+      "title": "GÖZÜN BÖLÜMLERİ",
       "words": [
         {
           "id": "q026-w05",
-          "text": "DİYAFRAM"
+          "text": "KORNEA"
         },
         {
           "id": "q026-w06",
-          "text": "ENSTANTANE"
+          "text": "RETİNA"
         },
         {
           "id": "q026-w07",
-          "text": "ISO"
+          "text": "İRİS"
         },
         {
           "id": "q026-w08",
-          "text": "POZLAMA"
+          "text": "GÖZBEBEĞİ"
         }
       ],
       "difficulty": 2,
-      "explanation": "Diyafram açıklığı, enstantane süresi ve ISO ayarı fotoğrafın pozlamasıyla ilgilidir. Burada diyaframın fotoğraf makinesindeki anlamı kullanılır."
+      "explanation": "Kornea gözün saydam ön tabakası, iris renkli halka, gözbebeği ortadaki açıklık, retina ışığı algılayan arka tabakadır."
     },
     {
       "id": "q026-g3",
@@ -82,27 +82,27 @@
     },
     {
       "id": "q026-g4",
-      "title": "___ HAKKI",
+      "title": "___ YILDIZI",
       "words": [
         {
           "id": "q026-w13",
-          "text": "TELİF"
+          "text": "KUTUP"
         },
         {
           "id": "q026-w14",
-          "text": "MİRAS"
+          "text": "ÇOBAN"
         },
         {
           "id": "q026-w15",
-          "text": "VETO"
+          "text": "DENİZ"
         },
         {
           "id": "q026-w16",
-          "text": "CEVAP"
+          "text": "SİNEMA"
         }
       ],
       "difficulty": 4,
-      "explanation": "Telif hakkı, miras hakkı, veto hakkı ve cevap hakkı: aynı sözcük dört kartı tamamlar."
+      "explanation": "Kutup yıldızı, çoban yıldızı, deniz yıldızı ve sinema yıldızı: aynı sözcük dört kartı tamamlar."
     }
   ]
 }
