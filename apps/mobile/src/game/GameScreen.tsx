@@ -60,7 +60,8 @@ function useLayout(boardSize: number) {
 export function GameScreen() {
   const colors = palette(useColorScheme());
   const reduceMotion = useReducedMotion();
-  const { state, meta, best, records, settings, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, canPlaceAt } = useWordsGame();
+  const { state, meta, best, records, settings, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, shuffleTray, canPlaceAt } = useWordsGame();
+  const shuffles = state.shuffles ?? 0;
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
   const step = cell + GAP;
@@ -313,6 +314,20 @@ export function GameScreen() {
         ))}
       </View>
 
+      {shuffles > 0 && !state.over ? (
+        <Pressable
+          onPress={() => {
+            setSelected(null);
+            shuffleTray();
+          }}
+          accessibilityRole="button"
+          accessibilityHint={t("shuffleHint")}
+          style={[styles.button, styles.outline, styles.shuffle, { borderColor: colors.accent }]}
+        >
+          <Text style={[styles.buttonText, { color: colors.accent }]}>{t("shuffle", { count: shuffles })}</Text>
+        </Pressable>
+      ) : null}
+
       {dragPiece ? (
         <Animated.View pointerEvents="none" style={[styles.preview, previewStyle]}>
           <PieceView piece={dragPiece} cell={cell} gap={GAP} colors={colors} />
@@ -406,7 +421,13 @@ export function GameScreen() {
             {t("overBody", { score: state.score, words: state.wordCount, best })}
             {records.bestAssisted > 0 ? t("overAssisted", { best: records.bestAssisted }) : ""}
           </Text>
+          {shuffles > 0 ? <Text style={[styles.cardText, { color: colors.accent }]}>{t("overShuffle")}</Text> : null}
           <View style={styles.actions}>
+            {shuffles > 0 ? (
+              <Pressable onPress={() => shuffleTray()} accessibilityRole="button" accessibilityHint={t("shuffleHint")} style={[styles.button, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("shuffle", { count: shuffles })}</Text>
+              </Pressable>
+            ) : null}
             <Pressable onPress={restart} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.ink }]}>
               <Text style={[styles.buttonText, { color: colors.canvas }]}>{t("playAgain")}</Text>
             </Pressable>
@@ -541,6 +562,7 @@ const styles = StyleSheet.create({
   cell: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
   cellLetter: { fontWeight: "700" },
   flash: { alignItems: "center", justifyContent: "center" },
+  shuffle: { alignSelf: "center" },
   tray: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: TRAY_GAP, marginTop: 8 },
   slot: { alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: 16 },
   preview: { position: "absolute", left: 0, top: 0 },

@@ -2,6 +2,7 @@ import {
   applyMove,
   canPlace,
   createGame,
+  shuffle,
   type GameState,
   type MoveResult,
   type Position,
@@ -137,6 +138,17 @@ export function useWordsGame() {
   );
 
   /** Ücretsiz yeniden başlatma. Yarım bırakılan oyunun skoru da rekora işlenir. */
+  /** Kazanılmış karıştırma hakkıyla tepsiyi yeniler (#215). Hamle sayılmaz; seçim ve son hamle sıfırlanır. */
+  const shuffleTray = useCallback(() => {
+    const outcome = shuffle(state, GAME_SOURCE);
+    if (!outcome.ok) return false;
+    persistence.saveGame(outcome.state, meta);
+    setState(outcome.state);
+    setLastMove(null);
+    setShortWord(null);
+    return true;
+  }, [state, meta, persistence]);
+
   const restart = useCallback(() => {
     let nextRecords = records;
     if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
@@ -189,6 +201,7 @@ export function useWordsGame() {
     restart,
     updateSettings,
     eraseAll,
+    shuffleTray,
     canPlaceAt: (slot: number, row: number, col: number) => canPlace(state, slot, row, col),
   };
 }

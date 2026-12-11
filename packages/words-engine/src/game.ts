@@ -25,6 +25,8 @@ export type GameState = {
   readonly rescueUsed: boolean;
   /** Skor kurtarma yardımıyla mı alındı: destekli skor ayrı rekora yazılır (#202). */
   readonly assisted: boolean;
+  /** Kazanılmış, kullanılmamış karıştırma hakkı (#215). Eski kayıtlarda yok: 0. */
+  readonly shuffles?: number;
 };
 
 export type Move = { readonly slot: number; readonly row: number; readonly col: number };
@@ -164,8 +166,12 @@ export function applyMove(
   );
   const tray = state.tray.map((p, slot) => (slot === move.slot ? drawn.piece : p));
 
+  const minShuffle = state.config.shuffleWordLength;
+  const earned = minShuffle ? words.filter((w) => [...w.word].length >= minShuffle).length : 0;
+  const shuffles = Math.min(state.config.maxShuffles ?? 0, (state.shuffles ?? 0) + earned);
   const next: GameState = {
     ...state,
+    ...(minShuffle ? { shuffles } : {}),
     board,
     tray,
     rng: drawn.rng,
@@ -177,6 +183,30 @@ export function applyMove(
   };
   const over = !hasAnyLegalPlacement(next);
   return { ok: true, state: { ...next, over }, result: { placed, words, cleared, points, over } };
+}
+
+export type ShuffleOutcome =
+  | { readonly ok: true; readonly state: GameState }
+  | { readonly ok: false; readonly reason: "no-shuffle" };
+
+/**
+ * Karıştırma (#215): kazanılmış bir hakla tepsideki bütün parçalar yeni çekilir. Tahta, skor ve hamle
+ * sayısı değişmez; skor destekli olmaz. Oyun bitmişken de kullanılabilir (yeni parçalar sığabilir).
+ * Belirlenimci: parçalar oyunun kendi üreteç durumundan çekilir, aynı durumdan aynı tepsi çıkar.
+ */
+export function shuffle(state: GameState, source: PieceSource = naivePieceSource): ShuffleOutcome {
+  if (!state.shuffles || state.shuffles <= 0) return { ok: false, reason: "no-shuffle" };
+  let rng = state.rng;
+  let nextPieceId = state.nextPieceId;
+  const tray: Piece[] = [];
+  for (let slot = 0; slot < state.tray.length; slot++) {
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: state.moveCount, board: state.board, tray, minWordLength: state.config.minWordLength }, source);
+    tray.push(drawn.piece);
+    rng = drawn.rng;
+    nextPieceId = drawn.nextPieceId;
+  }
+  const next: GameState = { ...state, tray, rng, nextPieceId, shuffles: state.shuffles - 1, over: false };
+  return { ok: true, state: { ...next, over: !hasAnyLegalPlacement(next) } };
 }
 
 export type RescueOutcome =
