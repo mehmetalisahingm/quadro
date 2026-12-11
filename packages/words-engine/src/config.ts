@@ -30,6 +30,8 @@ export type EngineConfig = {
   readonly shuffleWordLength?: number;
   /** Aynı anda biriktirilebilecek en çok karıştırma hakkı. */
   readonly maxShuffles?: number;
+  /** Parça döndürme (#215): ücretsiz, hamle sayılmaz. Eski kayıtlarda alan yok: kapalı. */
+  readonly allowRotation?: boolean;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -44,6 +46,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
   requireBoardLetter: true,
   shuffleWordLength: 6,
   maxShuffles: 3,
+  allowRotation: true,
   lengthFactor: 10,
   comboStep: 0.5,
 };

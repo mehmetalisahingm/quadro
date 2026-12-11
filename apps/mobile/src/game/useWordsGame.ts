@@ -2,6 +2,7 @@ import {
   applyMove,
   canPlace,
   createGame,
+  rotate,
   shuffle,
   type GameState,
   type MoveResult,
@@ -149,6 +150,18 @@ export function useWordsGame() {
     return true;
   }, [state, meta, persistence]);
 
+  /** Tepsideki parçayı saat yönünde döndürür (#215). Ücretsiz, hamle sayılmaz. */
+  const rotateSlot = useCallback(
+    (slot: number) => {
+      const outcome = rotate(state, slot);
+      if (!outcome.ok) return false;
+      persistence.saveGame(outcome.state, meta);
+      setState(outcome.state);
+      return true;
+    },
+    [state, meta, persistence],
+  );
+
   const restart = useCallback(() => {
     let nextRecords = records;
     if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
@@ -202,6 +215,7 @@ export function useWordsGame() {
     updateSettings,
     eraseAll,
     shuffleTray,
+    rotateSlot,
     canPlaceAt: (slot: number, row: number, col: number) => canPlace(state, slot, row, col),
   };
 }

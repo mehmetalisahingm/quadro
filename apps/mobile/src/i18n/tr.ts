@@ -51,6 +51,8 @@ export const tr = {
   noticeBackup: "Son kayıt okunamadı; bir önceki hamleden devam ediliyor.",
   noticeCorrupt: "Kayıtlı oyun okunamadı; yeni oyun başlatıldı.",
   noticeErased: "Kayıtlı veriler silindi.",
+  rotate: "Döndür ↻",
+  rotateHint: "Seçili parçayı saat yönünde çevirir. Ücretsizdir, hamle sayılmaz.",
   shuffle: "Karıştır ({count})",
   shuffleHint: "Tepsideki parçaları yeniler. 6 ve daha uzun her kelime bir hak kazandırır.",
   overShuffle: "Karıştırma hakkın var: yeni parçalar sığabilir.",

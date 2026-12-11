@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Position } from "./board";
-import { applyMove, createGame, hasAnyLegalPlacement, legalPlacements, rescue, type GameState } from "./game";
+import { applyMove, createGame, hasAnyLegalPlacement, legalPlacements, rescue, rotate, type GameState } from "./game";
 import { createRandom, seedFromString } from "./random";
 import { parseState, replay, serializeState, type ReplayAction } from "./replay";
 import { scoreWords, type Dictionary } from "./words";
@@ -57,7 +57,18 @@ function playOne(seed: number, stats: Stats): void {
       state = rescued.state;
       continue;
     }
-    const options = state.tray.flatMap((_, slot) => legalPlacements(state, slot).map((p) => ({ slot, ...p })));
+    let options = state.tray.flatMap((_, slot) => legalPlacements(state, slot).map((p) => ({ slot, ...p })));
+    // Döndürme (#215): mevcut yönde hiçbir parça sığmıyorsa oyun bitmemiştir; sığan yön bulunana kadar döndür.
+    for (let slot = 0; options.length === 0 && slot < state.tray.length; slot++) {
+      for (let turn = 0; options.length === 0 && turn < 3; turn++) {
+        const turned = rotate(state, slot);
+        if (!turned.ok) throw new Error(`seed ${seed}: döndürme reddedildi (${turned.reason})`);
+        expect(turned.state.moveCount).toBe(state.moveCount);
+        state = turned.state;
+        moves.push({ rotate: slot });
+        options = legalPlacements(state, slot).map((p) => ({ slot, ...p }));
+      }
+    }
     expect(options.length).toBeGreaterThan(0);
     const move = options[Math.floor(bot() * options.length)]!;
     const before = state;
