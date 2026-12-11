@@ -1,5 +1,5 @@
 import type { EngineConfig } from "./config";
-import { applyMove, createGame, ENGINE_VERSION, rescue, shuffle, type GameState, type Move } from "./game";
+import { applyMove, createGame, ENGINE_VERSION, rescue, rotate, shuffle, type GameState, type Move } from "./game";
 import { naivePieceSource, SHAPES, type PieceSource, type ShapeId } from "./pieces";
 import type { Dictionary } from "./words";
 
@@ -15,17 +15,23 @@ export type ReplayLog = {
   readonly moves: readonly ReplayAction[];
 };
 
-/** Replay adımı: bir hamle, kurtarma ya da karıştırma (#215). */
-export type ReplayAction = Move | { readonly rescue: true } | { readonly shuffle: true };
+/** Replay adımı: bir hamle, kurtarma, karıştırma ya da döndürme (#215). */
+export type ReplayAction = Move | { readonly rescue: true } | { readonly shuffle: true } | { readonly rotate: number };
 
 export type ReplayOutcome =
   | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move" | "illegal-rescue" | "illegal-shuffle"; readonly moveIndex?: number };
+  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move" | "illegal-rescue" | "illegal-shuffle" | "illegal-rotate"; readonly moveIndex?: number };
 
 export function replay(log: ReplayLog, dictionary: Dictionary, source: PieceSource = naivePieceSource): ReplayOutcome {
   if (log.version !== ENGINE_VERSION) return { ok: false, reason: "version-mismatch" };
   let state = createGame({ seed: log.seed, config: log.config, source });
   for (const [index, action] of log.moves.entries()) {
+    if ("rotate" in action) {
+      const turned = rotate(state, action.rotate);
+      if (!turned.ok) return { ok: false, reason: "illegal-rotate", moveIndex: index };
+      state = turned.state;
+      continue;
+    }
     if ("shuffle" in action) {
       const shuffled = shuffle(state, source);
       if (!shuffled.ok) return { ok: false, reason: "illegal-shuffle", moveIndex: index };
