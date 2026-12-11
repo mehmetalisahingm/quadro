@@ -11,7 +11,7 @@ import { parseZemberek } from "./sources/zemberek";
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 
 const options = (overrides: Partial<CompileOptions> = {}): CompileOptions => ({
-  minLength: 4,
+  minLength: 3,
   maxLength: 7,
   includePos: DEFAULT_POS,
   blocklist: new Set(),
@@ -44,8 +44,8 @@ describe("derleyici", () => {
   const compiled = compileDictionary(parseZemberek(read("../fixtures/zemberek-sample.dict")), options());
   const words = compiled.asset.words.split("\n");
 
-  it("kabul: KALEM, KART, AŞIK (âşık ile tek), HALA, GÜZEL, EKMEK (isim), AKŞAM", () => {
-    expect(words).toEqual(["AKŞAM", "AŞIK", "EKMEK", "GÜZEL", "HALA", "KALEM", "KART"]);
+  it("kabul: KALEM, KART, AŞIK (âşık ile tek), HALA, GÜZEL, EKMEK (isim), AKŞAM, ÇOK (3 harf)", () => {
+    expect(words).toEqual(["AKŞAM", "AŞIK", "EKMEK", "GÜZEL", "HALA", "KALEM", "KART", "ÇOK"]);
   });
 
   it("red: özel ad, kısaltma, fiil mastarı, ünlem, zamir, kısa, uzun, alfabe dışı, tekrar", () => {
@@ -53,7 +53,7 @@ describe("derleyici", () => {
     expect(samples.proper).toContain("Ankara");
     expect(samples.abbreviation).toContain("TBMM");
     expect(samples.pos).toEqual(expect.arrayContaining(["okumak", "aman", "biz"]));
-    expect(samples["too-short"]).toEqual(expect.arrayContaining(["su", "çok", "ab"]));
+    expect(samples["too-short"]).toEqual(expect.arrayContaining(["su", "ab"]));
     expect(samples["too-long"]).toContain("kalemtıraş");
     expect(samples["invalid-chars"]).toContain("show");
     expect(samples.duplicate).toEqual(expect.arrayContaining(["kalem", "âşık"]));

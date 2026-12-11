@@ -79,6 +79,7 @@ export function StoryOpening({ scene, words, onComplete, onReveal }: {
     <section className={styles.opening} data-opening={scene} aria-label="Oyun açılışı"
       style={{ "--opening-duration": `${OPENING_DURATION}ms` } as CSSProperties}
       onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}
+      onClick={finish}
       onKeyDown={(event) => {
         if (event.key === "Escape") finish();
         if (event.key === "Tab") { event.preventDefault(); skipRef.current?.focus(); }

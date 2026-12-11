@@ -12,7 +12,7 @@ export type Direction = "horizontal" | "vertical";
 export type EngineConfig = {
   readonly boardSize: number;
   readonly trayCapacity: number;
-  /** Silinmek için gereken en kısa kelime. Planda 4; playtest 3'ü de deneyebilir. */
+  /** Silinmek için gereken en kısa kelime. Sahip kararı (5 Aralık 2026): 3. */
   readonly minWordLength: number;
   readonly directions: readonly Direction[];
   /** Kelime puanı = lengthFactor × uzunluk². */
@@ -24,7 +24,7 @@ export type EngineConfig = {
 export const DEFAULT_CONFIG: EngineConfig = {
   boardSize: 7,
   trayCapacity: 3,
-  minWordLength: 4,
+  minWordLength: 3,
   directions: ["horizontal", "vertical"],
   lengthFactor: 10,
   comboStep: 0.5,
