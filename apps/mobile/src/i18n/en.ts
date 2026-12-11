@@ -53,5 +53,8 @@ export const en: Messages = {
   noticeBackup: "Your last save could not be read; continuing from the previous move.",
   noticeCorrupt: "Your saved game could not be read; a new game has started.",
   noticeErased: "Saved data deleted.",
+  shuffle: "Shuffle ({count})",
+  shuffleHint: "Replaces the pieces in your tray. Every word of 6+ letters earns one.",
+  overShuffle: "You have a shuffle: new pieces might fit.",
   noticeShortWord: "{word} does not count: words need at least {min} letters.",
 };

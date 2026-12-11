@@ -2,8 +2,8 @@ export { BOARD_SIZE, cellAt, countFilled, createBoard, isInside } from "./board"
 export type { Board, Cell, Letter, Position } from "./board";
 export { DEFAULT_CONFIG, resolveConfig } from "./config";
 export type { Direction, EngineConfig } from "./config";
-export { applyMove, canPlace, createGame, ENGINE_VERSION, hasAnyLegalPlacement, legalPlacements, rescue } from "./game";
-export type { CreateGameOptions, GameState, Move, MoveOutcome, MoveResult, RescueOutcome } from "./game";
+export { applyMove, canPlace, createGame, ENGINE_VERSION, hasAnyLegalPlacement, legalPlacements, rescue, shuffle } from "./game";
+export type { CreateGameOptions, GameState, Move, MoveOutcome, MoveResult, RescueOutcome, ShuffleOutcome } from "./game";
 export { makePiece, naivePieceSource, SHAPE_IDS, SHAPES, TURKISH_LETTER_WEIGHTS } from "./pieces";
 export type { Piece, PieceCell, PieceSource, PieceSourceContext, ShapeId } from "./pieces";
 export { createRandom, randomStep, seedFromString } from "./random";
