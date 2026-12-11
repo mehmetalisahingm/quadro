@@ -72,7 +72,7 @@ export function CardShuffleIntro({ puzzleId, dayKey, words, onReveal, onDone, va
 
   if (process.env.NODE_ENV === "test") return null;
   return (
-    <div ref={overlayRef} className={styles.overlay} role="region" aria-label="Kartların açılışı" data-intro={variant}>
+    <div ref={overlayRef} className={styles.overlay} role="region" aria-label="Kartların açılışı" data-intro={variant} onClick={finish}>
       <div className={styles.backdrop} />
       <header className={styles.header}>
         <span>QUADRO <small>16 KELİME · 4 GİZLİ BAĞ</small></span>
