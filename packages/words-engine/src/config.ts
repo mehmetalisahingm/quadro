@@ -38,6 +38,8 @@ export type EngineConfig = {
    */
   readonly goldRate?: number;
   readonly goldMultiplier?: number;
+  /** Joker taşı olasılığı (#215): çekilen parça bu olasılıkla tek hücrelik joker olur. Eski kayıtlarda kapalı. */
+  readonly jokerRate?: number;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -55,6 +57,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
   allowRotation: true,
   goldRate: 0.1,
   goldMultiplier: 2,
+  jokerRate: 0.02,
   lengthFactor: 10,
   comboStep: 0.5,
 };

@@ -6,6 +6,10 @@ import { randomStep } from "./random";
  * `dr`/`dc` parçanın sol üst köşesine göre satır/sütun farkıdır; hücreler okuma
  * sırasındadır (önce satır, sonra sütun). Harfler tek Unicode kod noktasıdır (İ, Ş, Ğ…).
  */
+/** Joker taşı (#215): tek hücrelik parça; oyuncu koyarken harfini seçer. Tahtaya hiçbir zaman "*" yazılmaz. */
+export const JOKER = "*";
+export const isJokerPiece = (piece: Piece): boolean => piece.cells.some((c) => c.letter === JOKER);
+
 export type PieceCell = {
   readonly dr: number;
   readonly dc: number;
