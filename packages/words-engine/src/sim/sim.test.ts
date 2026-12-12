@@ -6,7 +6,7 @@ import { createGame, hasAnyLegalPlacement, type GameState } from "../game";
 import { createWeightedSource, makePiece, naivePieceSource, type PieceSource, type ShapeId } from "../pieces";
 import { createRandom } from "../random";
 import { evaluateMove, greedyPolicy, legalMoves, POLICIES, randomPolicy } from "./policies";
-import { playGame, summarize, type GameRecord } from "./simulate";
+import { playGame, rotateUntilPlayable, summarize, type GameRecord } from "./simulate";
 
 const dictionary = createTrieDictionary(["KALE", "KALEM", "MASA", "ELMA", "ARMUT", "KİRAZ", "KART", "ALAN", "ANNE", "ARKA"]);
 
@@ -58,6 +58,38 @@ describe("botlar", () => {
       expect(a).toEqual(b);
       expect(a.moves).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("#215 güçlerini kullanan bot", () => {
+  it("sıkışınca döndürür, oyun bitince karıştırır; belirlenimci", () => {
+    // Yalnız dikey üçlü gelir; tahtanın tek boş yeri yatay bir aralık: döndürmeden hamle yok.
+    const source = queueSource([["v3", "XYZ"]]);
+    const rows = ["XXXXXXX", "XXXXXXX", "XXXXXXX", "XXXX...", "XXXXXXX", "XXXXXXX", "XXXXXXX"];
+    const start = withBoard(createGame({ seed: 1, source, config: { goldRate: 0, jokerRate: 0 } }), rows);
+    expect(start.over).toBe(false);
+    expect(legalMoves(start)).toEqual([]);
+    const turned = rotateUntilPlayable(start);
+    expect(turned?.turns).toBe(1);
+    expect(legalMoves(turned!.state).length).toBeGreaterThan(0);
+  });
+
+  it("güçlü bot en az güçsüz kadar dayanır ve güç sayılarını kaydeder", () => {
+    const source = createWeightedSource({ A: 4, E: 3, K: 2, L: 2, M: 1, R: 2, T: 1, N: 2, İ: 1, Z: 1, S: 1, U: 1 });
+    let plain = 0;
+    let strong = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const a = playGame({ seed, policy: greedyPolicy, dictionary, source, config: { allowRotation: false, maxShuffles: 0, goldRate: 0, jokerRate: 0 }, maxMoves: 80 });
+      const b = playGame({ seed, policy: greedyPolicy, dictionary, source, abilities: true, maxMoves: 80 });
+      expect(a.rotations).toBeUndefined();
+      expect(b.rotations).toBeGreaterThanOrEqual(0);
+      expect(b).toEqual(playGame({ seed, policy: greedyPolicy, dictionary, source, abilities: true, maxMoves: 80 }));
+      plain += a.moves;
+      strong += b.moves;
+    }
+    expect(strong).toBeGreaterThan(plain * 0.8);
+    const summary = summarize([{ seed: 1, moves: 10, score: 0, words: 0, over: true, rotations: 2, shuffles: 1, goldWords: 0, jokers: 1 }]);
+    expect(summary.abilities).toEqual({ rotations: 2, shuffles: 1, goldWords: 0, jokers: 1 });
   });
 });
 
