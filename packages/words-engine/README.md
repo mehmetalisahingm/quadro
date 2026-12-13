@@ -61,9 +61,12 @@ dolu hücreyi siler.
 ## Genişleme noktaları
 
 - **Sözlük** (`Dictionary`, #204): `has(word)` yeterli. Trie ve Türkçe normalizasyon #204'te.
-- **Parça kaynağı** (`PieceSource`, #206): `(rng, { id, moveCount }) => { piece, rng }`, saf olmalı.
-  `naivePieceSource` yalnız test ve ilk prototip içindir: şekil eşit olasılıkla, harfler yaklaşık
-  Türkçe sıklığıyla. Gerçek denge ve ölü tahta önleme #206'da.
+- **Parça kaynağı** (`PieceSource`, #206): `(rng, { id, moveCount, board, tray, minWordLength }) => { piece, rng }`,
+  saf olmalı. Bağlamdaki tahta silmeden sonraki tahtadır.
+  - `createWordSource(kelimeler)`: oyunun üreticisi. Yarı yarıya tahtadaki yarım kelimeleri tamamlayan düz parça
+    verir (KANA → L, _ERS → D; dikey dizi için dikey parça); kalan çekilişlerde sözlükten bir kelimenin art arda
+    harflerinden parça keser. Belirlenimcidir.
+  - `naivePieceSource` yalnız test ve karşılaştırma içindir: şekil eşit olasılıkla, harfler Türkçe sıklığıyla.
 
 ## Testler
 
