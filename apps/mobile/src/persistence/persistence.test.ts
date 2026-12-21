@@ -2,6 +2,7 @@ import { applyMove, createGame, legalPlacements, serializeState, type Dictionary
 import { describe, expect, it } from "vitest";
 
 import { memoryStore, type KeyValueStore } from "./keyValue";
+import { EMPTY_PROGRESS } from "../progress/progress";
 import { createPersistence, DEFAULT_SETTINGS, EMPTY_META, EMPTY_RECORDS, KEYS } from "./persistence";
 
 const none: Dictionary = { has: () => false };
@@ -142,13 +143,27 @@ describe("rekorlar ve ayarlar", () => {
     expect(createPersistence(store).loadSettings().locale).toBe("system");
   });
 
-  it("verileri sil: oyun, yedek, rekor ve ayarlar cihazdan kalkar", () => {
+  it("ilerleme kaydedilir; bozuk kayıt boş ilerlemeyle başlar", () => {
+    const store = memoryStore();
+    const persistence = createPersistence(store);
+    expect(persistence.loadProgress()).toEqual(EMPTY_PROGRESS);
+    const saved = { ...EMPTY_PROGRESS, xp: 300, season: { key: 2, xp: 300 } };
+    expect(persistence.saveProgress(saved)).toBe(true);
+    expect(createPersistence(store).loadProgress()).toEqual(saved);
+    store.set(KEYS.progress, "{bozuk");
+    expect(createPersistence(store).loadProgress()).toEqual(EMPTY_PROGRESS);
+    store.set(KEYS.progress, JSON.stringify({ ...saved, xp: -5 }));
+    expect(createPersistence(store).loadProgress()).toEqual(EMPTY_PROGRESS);
+  });
+
+  it("verileri sil: oyun, yedek, rekor, ayarlar ve ilerleme cihazdan kalkar", () => {
     const store = memoryStore();
     const persistence = createPersistence(store);
     persistence.saveGame(playedGame(17, 2), EMPTY_META);
     persistence.saveGame(playedGame(17, 3), EMPTY_META);
     persistence.recordGameEnd(EMPTY_RECORDS, 100, false);
     persistence.saveSettings({ version: 1, haptics: false, tutorialSeen: true, locale: "tr" });
+    persistence.saveProgress({ ...EMPTY_PROGRESS, xp: 300 });
     persistence.clearAll();
     expect(store.dump()).toEqual({});
   });
