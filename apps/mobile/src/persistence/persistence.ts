@@ -1,13 +1,15 @@
 import { parseState, serializeState, type GameState } from "@quadro/words-engine";
 
 import { LOCALE_PREFERENCES, type LocalePreference } from "../i18n";
+import { EMPTY_PROGRESS, parseProgress, type Progress } from "../progress/progress";
 import type { KeyValueStore } from "./keyValue";
 
 /**
  * Yerel kayıt (#208). Üç ayrı kayıt tutulur; biri bozulsa diğerleri etkilenmez:
  * - oyun: süren oyunun tam durumu (motorun sürümlü snapshot'ı) ve bir önceki iyi kayıt (yedek),
  * - rekorlar: destekli ve desteksiz en yüksek skor ayrı, istatistikler,
- * - ayarlar: titreşim, öğretici görüldü mü.
+ * - ayarlar: titreşim, öğretici görüldü mü,
+ * - ilerleme (#217): XP, sezon, görevler, seri.
  *
  * Kayıttaki hiçbir değere körü körüne güvenilmez: her okuma doğrulanır, bozuk kayıt yok sayılır.
  */
@@ -17,6 +19,7 @@ export const KEYS = {
   gameMeta: "quadro-words:game-meta:v1",
   records: "quadro-words:records:v1",
   settings: "quadro-words:settings:v1",
+  progress: "quadro-words:progress:v1",
 } as const;
 
 export type Records = {
@@ -169,12 +172,21 @@ export function createPersistence(store: KeyValueStore) {
     safeSet(KEYS.settings, JSON.stringify(settings));
   }
 
-  /** "Kayıtlı verileri sil": oyun, yedek, rekorlar ve ayarlar cihazdan silinir. */
+  /** İlerleme kaydı; bozuk ya da tanınmayan kayıt boş ilerlemeyle başlar. */
+  function loadProgress(): Progress {
+    return parseProgress(safeGet(KEYS.progress)) ?? EMPTY_PROGRESS;
+  }
+
+  function saveProgress(progress: Progress): boolean {
+    return safeSet(KEYS.progress, JSON.stringify(progress));
+  }
+
+  /** "Kayıtlı verileri sil": oyun, yedek, rekorlar, ayarlar ve ilerleme cihazdan silinir. */
   function clearAll() {
     for (const key of Object.values(KEYS)) safeRemove(key);
   }
 
-  return { loadGame, saveGame, clearGame, loadRecords, recordWords, recordGameEnd, loadSettings, saveSettings, clearAll };
+  return { loadGame, saveGame, clearGame, loadRecords, recordWords, recordGameEnd, loadSettings, saveSettings, loadProgress, saveProgress, clearAll };
 }
 
 export type Persistence = ReturnType<typeof createPersistence>;

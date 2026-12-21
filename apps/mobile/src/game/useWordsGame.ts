@@ -8,7 +8,7 @@ import {
   type MoveResult,
   type Position,
 } from "@quadro/words-engine";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { createMetricsRecorder, type MetricsRecorder } from "../metrics/metrics";
@@ -24,6 +24,9 @@ import {
   type Settings,
 } from "../persistence/persistence";
 import type { MessageKey } from "../i18n";
+import type { Period } from "../progress/missions";
+import { claimMission, EMPTY_PROGRESS, type Progress } from "../progress/progress";
+import { afterMove, summarize } from "../progress/session";
 import { GAME_DICTIONARY, GAME_SOURCE } from "./dictionary";
 import { shortWordHint } from "./hints";
 
@@ -41,6 +44,7 @@ type Boot = {
   meta: GameMeta;
   records: Records;
   settings: Settings;
+  progress: Progress;
   notice: MessageKey | null;
 };
 
@@ -61,6 +65,7 @@ function boot(): Boot {
     meta: loaded.state ? loaded.meta : EMPTY_META,
     records: persistence.loadRecords(),
     settings: persistence.loadSettings(),
+    progress: persistence.loadProgress(),
     notice,
   };
 }
@@ -76,6 +81,19 @@ export function useWordsGame() {
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
   const [records, setRecords] = useState<Records>(initial.records);
   const [settings, setSettings] = useState<Settings>(initial.settings);
+  const [progress, setProgress] = useState<Progress>(initial.progress);
+  // Görev günü ve sezon saati: render saf kalsın diye saat durumda tutulur; dakikada bir ve uygulama öne gelince yenilenir.
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "active") setNow(Date.now());
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, []);
   const [notice, setNotice] = useState<MessageKey | null>(initial.notice);
   /** Son hamle iki harfli bir kelime kurduysa o kelime: "en az 3 harf" ipucu için (kelime silinmez). */
   const [shortWord, setShortWord] = useState<string | null>(null);
@@ -124,18 +142,37 @@ export function useWordsGame() {
       persistence.saveGame(outcome.state, nextMeta);
       let nextRecords = persistence.recordWords(records, lengths);
       if (outcome.state.over) nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
+      // İlerleme oyun kaydından sonra yazılır: süreç arada ölürse hamle yeniden sayılmaz, en kötü ihtimalle hiç sayılmaz.
+      const moveTime = Date.now();
+      const nextProgress = afterMove(progress, outcome.state, outcome.result, moveTime);
+      persistence.saveProgress(nextProgress);
 
       metrics.move(lengths.length, outcome.state.over);
 
       setState(outcome.state);
       setMeta(nextMeta);
       setRecords(nextRecords);
+      setProgress(nextProgress);
+      setNow(moveTime);
       setShortWord(outcome.result.words.length === 0 ? shortWordHint(outcome.state.board, outcome.result.placed) : null);
       moveId.current += 1;
       setLastMove({ result: outcome.result, id: moveId.current, clearedLetters });
       return outcome.result;
     },
-    [state, meta, records, persistence, metrics],
+    [state, meta, records, progress, persistence, metrics],
+  );
+
+  /** Tamamlanan görevin XP ödülü. Bitmemiş ya da alınmış görev durumu değiştirmez. */
+  const claim = useCallback(
+    (period: Period, id: string) => {
+      const claimTime = Date.now();
+      const next = claimMission(progress, period, id, claimTime);
+      setNow(claimTime);
+      if (next.claimed.length === progress.claimed.length) return;
+      persistence.saveProgress(next);
+      setProgress(next);
+    },
+    [progress, persistence],
   );
 
   /** Ücretsiz yeniden başlatma. Yarım bırakılan oyunun skoru da rekora işlenir. */
@@ -193,11 +230,14 @@ export function useWordsGame() {
     const fresh = createGame({ seed: freshSeed(), source: GAME_SOURCE });
     setRecords(EMPTY_RECORDS);
     setSettings(DEFAULT_SETTINGS);
+    setProgress(EMPTY_PROGRESS);
     setState(fresh);
     setMeta(EMPTY_META);
     setLastMove(null);
     setNotice("noticeErased");
   }, [persistence, metrics]);
+
+  const summary = useMemo(() => summarize(progress, now), [progress, now]);
 
   const best = meta.assisted ? records.best : Math.max(records.best, state.score);
 
@@ -207,6 +247,7 @@ export function useWordsGame() {
     best,
     records,
     settings,
+    progress: summary,
     notice,
     shortWord,
     lastMove,
@@ -216,6 +257,7 @@ export function useWordsGame() {
     eraseAll,
     shuffleTray,
     rotateSlot,
+    claim,
     canPlaceAt: (slot: number, row: number, col: number) => canPlace(state, slot, row, col),
   };
 }
