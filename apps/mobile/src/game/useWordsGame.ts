@@ -23,7 +23,7 @@ import type { MessageKey } from "../i18n";
 import type { Period } from "../progress/missions";
 import { claimMission, completeDaily, EMPTY_PROGRESS, type Mode, type Progress } from "../progress/progress";
 import { afterMove, newModeGame, openModeGame, summarize } from "../progress/session";
-import { GAME_DICTIONARY } from "./dictionary";
+import { GAME_DICTIONARY, GAME_SOURCE } from "./dictionary";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
 
@@ -40,7 +40,7 @@ function newGameId(): string {
 /** Modun kayıtlı oyununu açar; yoksa ya da dönemi geçmişse yeni tahtayı başlatıp kaydeder. */
 function openGame(persistence: Persistence, mode: Mode, nowMs: number) {
   const loaded = persistence.loadGame(mode);
-  const opened = openModeGame(mode, loaded, nowMs, newGameId, freshSeed);
+  const opened = openModeGame(mode, loaded, nowMs, newGameId, freshSeed, GAME_SOURCE);
   if (!opened.resumed) persistence.saveGame(opened.state, opened.meta, mode);
   const notice: MessageKey | null = !opened.resumed ? (loaded.source === "corrupt" ? "noticeCorrupt" : null) : loaded.source === "backup" ? "noticeBackup" : null;
   return { state: opened.state, meta: opened.meta, notice };
@@ -132,7 +132,7 @@ export function useWordsGame() {
   const tryPlace = useCallback(
     (slot: number, row: number, col: number): MoveResult | null => {
       if (!canPlace(state, slot, row, col)) return null;
-      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY);
+      const outcome = applyMove(state, { slot, row, col }, GAME_DICTIONARY, GAME_SOURCE);
       if (!outcome.ok) return null;
       // Silinen harfleri animasyon için yerleştirme sonrası (silme öncesi) tahtadan topla.
       const piece = state.tray[slot];
@@ -192,7 +192,7 @@ export function useWordsGame() {
   const restart = useCallback(() => {
     let nextRecords = records;
     if (mode === "endless" && !state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
-    const fresh = newModeGame(mode, Date.now(), newGameId, freshSeed);
+    const fresh = newModeGame(mode, Date.now(), newGameId, freshSeed, GAME_SOURCE);
     persistence.clearGame(mode);
     persistence.saveGame(fresh.state, fresh.meta, mode);
     setRecords(nextRecords);

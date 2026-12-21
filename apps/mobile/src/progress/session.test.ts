@@ -1,4 +1,4 @@
-import { applyMove, canPlace, createGame, type GameState, type MoveResult } from "@quadro/words-engine";
+import { applyMove, canPlace, createGame, makePiece, type GameState, type MoveResult, type PieceSource } from "@quadro/words-engine";
 import { describe, expect, it } from "vitest";
 
 import { GAME_DICTIONARY } from "../game/dictionary";
@@ -116,6 +116,14 @@ describe("modlar", () => {
     const next = openModeGame("daily", loaded, NOW + DAY, id, rnd);
     expect(next.resumed).toBe(false);
     expect(next.meta.period).toBe(dayNumber(NOW) + 1);
+  });
+
+  it("yeni oyun verilen parça üreticisiyle başlar (#206)", () => {
+    const zs: PieceSource = (rng, { id: pieceId }) => ({ piece: makePiece(pieceId, "single", ["Z"]), rng: (rng + 1) >>> 0 });
+    for (const mode of ["endless", "daily", "weekly"] as const) {
+      const game = openModeGame(mode, none, NOW, id, rnd, zs);
+      expect(game.state.tray.map((p) => p.cells.map((c) => c.letter).join(""))).toEqual(["Z", "Z", "Z"]);
+    }
   });
 
   it("haftalık tahta hafta boyunca aynı", () => {
