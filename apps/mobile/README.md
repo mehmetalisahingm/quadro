@@ -124,7 +124,7 @@ Expo Go yerine **development build** ile çalışır.
 
 ## Sürüm notları
 
-- `expo` 58.0.25, `@expo/metro-runtime` 58.0.17, `expo-dev-client` 58.0.20, `expo-localization` 58.0.5 ve `expo-sqlite` 58.0.17 sabit: projede iki haftadan yeni paket
+- `expo` 58.0.25, `@expo/metro-runtime` 58.0.17, `expo-dev-client` 58.0.20, `expo-localization` 58.0.5, `expo-sqlite` 58.0.17 ve `react-native-worklets` 0.13.0 sabit: projede iki haftadan yeni paket
   sürümü kullanılmaz. `expo install --check` daha yeni bir yama önerirse bu kural gereği
   `package.json` içindeki `expo.install.exclude` ile atlanır; yükseltme ayrı bir PR'da yapılır.
 - `@expo/fingerprint`'in kullandığı minimatch için `overrides` ile 11.0.10 (kök projeyle aynı
