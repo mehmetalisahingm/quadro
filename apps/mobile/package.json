@@ -53,7 +53,8 @@
         "@expo/metro-runtime",
         "expo",
         "expo-dev-client",
-        "expo-sqlite"
+        "expo-sqlite",
+        "react-native-worklets"
       ]
     }
   }
