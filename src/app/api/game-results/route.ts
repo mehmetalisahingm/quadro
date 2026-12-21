@@ -110,12 +110,12 @@ export async function POST(request: Request) {
       typeof raw.dayKey !== "string" || raw.dayKey.length !== 10) return fail(400, "invalid_snapshot");
 
   const special = "special" in payload && payload.special && typeof payload.special === "object" && !Array.isArray(payload.special)
-    ? payload.special as { mode?: unknown; wagers?: unknown; bombId?: unknown; visitorId?: unknown } : null;
+    ? payload.special as { mode?: unknown; wagers?: unknown; plays?: unknown; bombId?: unknown; cooledAt?: unknown; visitorId?: unknown } : null;
   const mode = special && (special.mode === "risk" || special.mode === "ladder" || special.mode === "bomb") ? special.mode as SpecialMode : null;
   if (special && (!mode || typeof special.visitorId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(special.visitorId))) return fail(400, "invalid_special_proof");
   const puzzle = mode ? await loadSpecialPuzzle(raw.puzzleId, raw.dayKey) : await loadMatchingPuzzle(raw.puzzleId, raw.dayKey);
   if (!puzzle || puzzle.id !== raw.puzzleId) return fail(400, "unknown_puzzle");
-  const verified = mode && special ? verifySpecialFinishedSnapshot(puzzle, snapshot, { mode, wagers: special.wagers, bombId: special.bombId }) : verifyFinishedSnapshot(puzzle, snapshot);
+  const verified = mode && special ? verifySpecialFinishedSnapshot(puzzle, snapshot, { mode, wagers: special.wagers, plays: special.plays, bombId: special.bombId, ...("cooledAt" in special ? { cooledAt: special.cooledAt } : {}) }) : verifyFinishedSnapshot(puzzle, snapshot);
   if (!verified) return fail(400, "invalid_run");
 
   try {

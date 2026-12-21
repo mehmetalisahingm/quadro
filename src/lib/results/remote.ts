@@ -3,6 +3,7 @@
 import type { GameSnapshot } from "@/features/game/contracts";
 import { readStoredSession } from "@/lib/auth/client";
 import type { SpecialMode } from "@/features/game/specialEnergy";
+import type { RiskPlay } from "@/features/game/specialModes";
 import { makeVisitorId, UUID_V4, VISITOR_ID_STORAGE_KEY } from "@/lib/analytics/remote";
 
 /**
@@ -29,19 +30,22 @@ export function getOrCreateResultDeviceId(): string | null {
   }
 }
 
+/** Sunucunun yeniden oynattığı kanıt (#173): Risk kararları ve bomba soğutma anı. `wagers` eski istemci biçimidir. */
+type SpecialProof = { mode: SpecialMode; wagers?: number[]; plays?: RiskPlay[]; bombId?: string | null; cooledAt?: number | null };
+
 export function persistSignedInGameResult(snapshot: GameSnapshot): void {
   if (snapshot.status === "playing") return;
   sendResult(snapshot);
 }
 
-export function persistSignedInSpecialResult(snapshot: GameSnapshot, special: { mode: SpecialMode; wagers?: number[]; bombId?: string | null }): void {
+export function persistSignedInSpecialResult(snapshot: GameSnapshot, special: SpecialProof): void {
   // Giriş yoksa cihaza kimlik yazmanın gereği de yoktur.
   if (typeof window === "undefined" || !readStoredSession()) return;
   const visitorId = getOrCreateResultDeviceId();
   if (visitorId) sendResult(snapshot, { ...special, visitorId });
 }
 
-function sendResult(snapshot: GameSnapshot, special?: { mode: SpecialMode; wagers?: number[]; bombId?: string | null; visitorId: string }): void {
+function sendResult(snapshot: GameSnapshot, special?: SpecialProof & { visitorId: string }): void {
   if (process.env.NODE_ENV === "test" || typeof window === "undefined") return;
   const session = readStoredSession();
   if (!session || typeof window.fetch !== "function") return;

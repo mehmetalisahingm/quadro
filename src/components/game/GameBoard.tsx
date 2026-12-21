@@ -41,7 +41,7 @@ import { StoryOpening } from "./StoryOpening";
 import { GameBackdrop } from "./GameBackdrop";
 import { journeyStep } from "@/features/game/journey";
 import { journeyStorage } from "@/lib/persistence/journeyProgress";
-import { gameOpeningFor, isStoryOpening } from "@/animations/openingScenes";
+import { gameOpeningFor, isStoryOpening, openingWords } from "@/animations/openingScenes";
 import { RecoveryNotice } from "./RecoveryNotice";
 import { trackIdentity } from "@/features/game/tracks";
 import { trackStorage } from "@/lib/persistence/trackStorage";
@@ -63,8 +63,6 @@ type AnimatedAttempt = {
   wordIds: WordId[];
   verdict: TileAnimationVerdict;
 };
-
-const CINEMATIC_WORD_ORDER = [0, 5, 10, 15, 3, 6, 9, 12, 1, 4, 11, 14, 2, 7, 8, 13] as const;
 
 function prefersReducedMotion(): boolean {
   return (
@@ -191,10 +189,7 @@ export function GameBoard({ puzzle: dailyPuzzle, difficulty = "medium", onOpenRu
         .filter((word): word is string => word !== undefined);
     }
 
-    const allWords = puzzle.groups.flatMap((group) => group.words);
-    return CINEMATIC_WORD_ORDER
-      .map((index) => allWords[index]?.text)
-      .filter((word): word is string => word !== undefined);
+    return openingWords(puzzle);
   }, [puzzle, snapshot.remainingWordOrder, wordById]);
 
   const canSubmit =
@@ -284,11 +279,12 @@ export function GameBoard({ puzzle: dailyPuzzle, difficulty = "medium", onOpenRu
       data-difficulty={difficulty}
     >
       <GameBackdrop key={opening} scene={opening} />
+      {/* Kardeş anahtarlar benzersiz olmalı: aynı anahtar açılış katmanını DOM'da bırakıp kartları örtüyordu. */}
       {!cinematicDone && isPlaying ? (
         opening === "board-prelude" ? (
-          <BoardPrelude key={puzzle.id} onReveal={revealCinematic} onComplete={finishCinematic} />
+          <BoardPrelude key={`opening:${puzzle.id}`} onReveal={revealCinematic} onComplete={finishCinematic} />
         ) : isStoryOpening(opening) ? (
-          <StoryOpening key={puzzle.id} scene={opening} words={cinematicWords}
+          <StoryOpening key={`opening:${puzzle.id}`} scene={opening} words={cinematicWords}
             onReveal={revealCinematic} onComplete={finishCinematic} />
         ) : <CardShuffleIntro
           variant={opening}
@@ -303,7 +299,7 @@ export function GameBoard({ puzzle: dailyPuzzle, difficulty = "medium", onOpenRu
       ) : null}
 
       <RecoveryNotice restore={restore} />
-      {isAdmin && !isPictureMode ? <AdminGameNavigation key={puzzle.id} currentDay={puzzle.date} trackDifficulty={track?.difficulty} journeyLevel={journeyStep(puzzle.id) ?? undefined} /> : null}
+      {isAdmin && !isPictureMode ? <AdminGameNavigation key={`admin:${puzzle.id}`} currentDay={puzzle.date} trackDifficulty={track?.difficulty} journeyLevel={journeyStep(puzzle.id) ?? undefined} /> : null}
       <div className={difficultyStyles.toolbar}>
         <span className={difficultyStyles.badge} data-difficulty={difficulty}>{mode.label} mod</span>
         {onOpenRules ? (

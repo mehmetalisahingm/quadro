@@ -39,6 +39,11 @@ describe("Q30 oyun geçiş süreleri", () => {
     );
   });
 
+  it("görsel karşılığı olmayan tekrar ve geçersiz tahminde kartları kilitlemez", () => {
+    expect(gameTransitionDuration({ verdict: "repeated" }, "playing", false)).toBe(0);
+    expect(gameTransitionDuration({ verdict: "invalid", reason: "selection-count" }, "playing", false)).toBe(0);
+  });
+
   it("yalnız yanlış ve çok-yakın sonuçları kart animasyonuna çevirir", () => {
     expect(tileAnimationVerdict({ verdict: "wrong" })).toBe("wrong");
     expect(tileAnimationVerdict({ verdict: "one-away" })).toBe("one-away");

@@ -3,7 +3,7 @@ import type { GameStatus, SubmitOutcome } from "@/features/game/contracts";
 export type TileAnimationVerdict = "one-away" | "wrong";
 
 const TRANSITION_MS = {
-  neutral: 180,
+  neutral: 0,
   wrong: 320,
   oneAway: 360,
   correct: 420,

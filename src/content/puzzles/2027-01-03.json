@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "id": "q-026",
+  "date": "2027-01-03",
+  "language": "tr",
+  "status": "draft",
+  "author": "Codex (mehmetalisahingm talebiyle; Q27)",
+  "reviewer": "optional-blind-trial",
+  "groups": [
+    {
+      "id": "q026-g1",
+      "title": "ŞERBETLİ TATLILAR",
+      "words": [
+        {
+          "id": "q026-w01",
+          "text": "BAKLAVA"
+        },
+        {
+          "id": "q026-w02",
+          "text": "KÜNEFE"
+        },
+        {
+          "id": "q026-w03",
+          "text": "REVANİ"
+        },
+        {
+          "id": "q026-w04",
+          "text": "TULUMBA"
+        }
+      ],
+      "difficulty": 1,
+      "explanation": "Baklava, künefe, revani ve tulumba pişirildikten sonra şerbetle tatlandırılan tatlılardır."
+    },
+    {
+      "id": "q026-g2",
+      "title": "GÖZÜN BÖLÜMLERİ",
+      "words": [
+        {
+          "id": "q026-w05",
+          "text": "KORNEA"
+        },
+        {
+          "id": "q026-w06",
+          "text": "RETİNA"
+        },
+        {
+          "id": "q026-w07",
+          "text": "İRİS"
+        },
+        {
+          "id": "q026-w08",
+          "text": "GÖZBEBEĞİ"
+        }
+      ],
+      "difficulty": 2,
+      "explanation": "Kornea gözün saydam ön tabakası, iris renkli halka, gözbebeği ortadaki açıklık, retina ışığı algılayan arka tabakadır."
+    },
+    {
+      "id": "q026-g3",
+      "title": "DOSYA DÜZENLERKEN VERİLEN KOMUTLAR",
+      "words": [
+        {
+          "id": "q026-w09",
+          "text": "KOPYALA"
+        },
+        {
+          "id": "q026-w10",
+          "text": "YAPIŞTIR"
+        },
+        {
+          "id": "q026-w11",
+          "text": "KAYDET"
+        },
+        {
+          "id": "q026-w12",
+          "text": "GERİ AL"
+        }
+      ],
+      "difficulty": 3,
+      "explanation": "Kopyala, yapıştır, kaydet ve geri al bilgisayarda bir dosyayı düzenlerken kullanılan komutlardır."
+    },
+    {
+      "id": "q026-g4",
+      "title": "___ YILDIZI",
+      "words": [
+        {
+          "id": "q026-w13",
+          "text": "KUTUP"
+        },
+        {
+          "id": "q026-w14",
+          "text": "ÇOBAN"
+        },
+        {
+          "id": "q026-w15",
+          "text": "DENİZ"
+        },
+        {
+          "id": "q026-w16",
+          "text": "SİNEMA"
+        }
+      ],
+      "difficulty": 4,
+      "explanation": "Kutup yıldızı, çoban yıldızı, deniz yıldızı ve sinema yıldızı: aynı sözcük dört kartı tamamlar."
+    }
+  ]
+}

@@ -81,6 +81,17 @@ export default function HowToPlayPage() {
             ))}
           </div>
         </section>
+        <section aria-labelledby="worked-example" className={styles.panel}>
+          <h2 id="worked-example">Örnek bulmacayı adım adım çöz</h2>
+          <p>Günlük oyunun cevabını açıklamadan, şu 16 kelimeyle bağlantı kurmayı deneyebilirsin: PİYANO, ELMA, MARTI, TREN, ARMUT, KEMAN, VAPUR, SERÇE, ERİK, FLÜT, OTOBÜS, KARGA, ŞEFTALİ, DAVUL, METRO, GÜVERCİN.</p>
+          <h3>1. Belirgin kategorileri bul</h3>
+          <p>ELMA, ARMUT, ERİK ve ŞEFTALİ meyvelerdir. Bu dört kelimeyi birlikte seçtiğinde geriye 12 kelime kalır. Ardından MARTI, SERÇE, KARGA ve GÜVERCİN kelimelerinin kuş türleri olduğunu fark edebilirsin.</p>
+          <h3>2. Kalan kelimeleri karşılaştır</h3>
+          <p>PİYANO, KEMAN, FLÜT ve DAVUL müzik aletleridir. TREN, VAPUR, OTOBÜS ve METRO ise toplu ulaşım araçlarıdır. Böylece dört grubun tamamı bulunur ve her kelime yalnızca bir gruba girer.</p>
+          <h3>3. Daha zor bağlantılara hazırlan</h3>
+          <p>Gerçek bulmacalarda gruplar her zaman bu kadar açık değildir. Örneğin bir kelime hem bir nesneyi hem de bir eylemi çağrıştırabilir. Böyle durumlarda önce kesin olduğun dörtlüyü ayır, ardından kalan kelimelerin tamamını gözden geçir. Bu alıştırma dört hata hakkını tüketmeden önce bir grubun bütün üyelerini kontrol etme alışkanlığı kazandırır.</p>
+          <p>Bu örnek yalnızca rehber için hazırlanmıştır; bugünkü veya gelecekteki günlük bulmacaların çözümünü göstermez.</p>
+        </section>
         <GuideAd />
         <section aria-labelledby="game-options" className={styles.panel}>
           <h2 id="game-options">Günlük bulmaca dışında neler var?</h2>

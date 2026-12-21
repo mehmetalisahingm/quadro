@@ -70,6 +70,7 @@ export function BoardPrelude({ onComplete, onReveal, poster = false }: BoardPrel
         if (event.key === "Tab") { event.preventDefault(); skipRef.current?.focus(); }
       }}
       onAnimationEnd={(event) => { if (event.target === event.currentTarget) finish(); }}
+      onClick={poster ? undefined : finish}
     >
       <div className={styles.heading}>
         <span className={styles.eyebrow}>BAĞLARI KEŞFET</span>

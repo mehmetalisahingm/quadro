@@ -1,0 +1,22 @@
+## Zemberek metin sözlüğü biçimini taklit eden, projenin elle yazdığı örnek (gerçek veri değil).
+kalem
+kalem [P:Noun]
+kart [A:NoVoicing]
+aşık [A:NoVoicing]
+âşık
+âşık [A:NoVoicing; Index:1]
+hâlâ [P:Adv]
+güzel [P:Adj]
+ekmek
+ekmek [P:Noun]
+okumak
+aman [P:Interj]
+biz [P:Pron, Pers]
+Ankara [P:Noun, Prop]
+TBMM [P:Noun, Abbrv]
+akşam [P:Noun, Time]
+su
+kalemtıraş
+çok [P:Adv]
+show
+ab
