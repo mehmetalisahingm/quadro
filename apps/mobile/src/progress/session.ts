@@ -1,4 +1,4 @@
-import { createGame, type GameState, type MoveResult } from "@quadro/words-engine";
+import { createGame, type GameState, type MoveResult, type PieceSource } from "@quadro/words-engine";
 
 import { EMPTY_META, type GameMeta, type LoadResult } from "../persistence/persistence";
 import { dailySeed, dayNumber, seasonNumber, weeklySeed, weekNumber } from "./calendar";
@@ -95,16 +95,18 @@ export function openModeGame(
   nowMs: number,
   newId: () => string,
   randomSeed: () => number,
+  source?: PieceSource,
 ): { state: GameState; meta: GameMeta; resumed: boolean } {
   const period = periodFor(mode, nowMs);
   if (loaded.state && (mode === "endless" || loaded.meta.period === period)) return { state: loaded.state, meta: loaded.meta, resumed: true };
-  return newModeGame(mode, nowMs, newId, randomSeed);
+  return newModeGame(mode, nowMs, newId, randomSeed, source);
 }
 
-export function newModeGame(mode: Mode, nowMs: number, newId: () => string, randomSeed: () => number): { state: GameState; meta: GameMeta; resumed: false } {
+/** `source`: oyunun parça üreticisi (#206); verilmezse motorun varsayılanı. */
+export function newModeGame(mode: Mode, nowMs: number, newId: () => string, randomSeed: () => number, source?: PieceSource): { state: GameState; meta: GameMeta; resumed: false } {
   const period = periodFor(mode, nowMs);
   const day = dayNumber(nowMs);
   const seed = mode === "daily" ? dailySeed(day) : mode === "weekly" ? weeklySeed(day) : randomSeed();
   const meta: GameMeta = period === undefined ? { ...EMPTY_META, gameId: newId() } : { ...EMPTY_META, gameId: newId(), period };
-  return { state: createGame({ seed }), meta, resumed: false };
+  return { state: createGame({ seed, ...(source ? { source } : {}) }), meta, resumed: false };
 }

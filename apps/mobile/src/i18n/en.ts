@@ -17,7 +17,7 @@ export const en: Messages = {
   cellPlaceable: ", the selected piece fits here",
   announceCleared: "{words} cleared, {points} points.",
   announceOver: "Game over. No piece fits.",
-  tutorial: "Drag a piece onto the board. Make a word of at least {min} letters across or down to clear it. You can also tap to select and place.",
+  tutorial: "Drag a piece onto the board. Join it with letters already on the board to make a word of at least {min} letters across or down, and the word clears. You can also tap to select and place.",
   gotIt: "Got it",
   haptics: "Haptics",
   on: "On",
