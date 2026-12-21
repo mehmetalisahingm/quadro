@@ -265,11 +265,12 @@ export function GameBoard({ puzzle: dailyPuzzle, difficulty = "medium", onOpenRu
       data-difficulty={difficulty}
     >
       <GameBackdrop key={opening} scene={opening} />
+      {/* Kardeş anahtarlar benzersiz olmalı: aynı anahtar açılış katmanını DOM'da bırakıp kartları örtüyordu. */}
       {!cinematicDone && isPlaying ? (
         opening === "board-prelude" ? (
-          <BoardPrelude key={puzzle.id} onReveal={revealCinematic} onComplete={finishCinematic} />
+          <BoardPrelude key={`opening:${puzzle.id}`} onReveal={revealCinematic} onComplete={finishCinematic} />
         ) : isStoryOpening(opening) ? (
-          <StoryOpening key={puzzle.id} scene={opening} words={cinematicWords}
+          <StoryOpening key={`opening:${puzzle.id}`} scene={opening} words={cinematicWords}
             onReveal={revealCinematic} onComplete={finishCinematic} />
         ) : <CardShuffleIntro
           variant={opening}
@@ -284,7 +285,7 @@ export function GameBoard({ puzzle: dailyPuzzle, difficulty = "medium", onOpenRu
       ) : null}
 
       <RecoveryNotice restore={restore} />
-      {isAdmin && !isPictureMode ? <AdminGameNavigation key={puzzle.id} currentDay={puzzle.date} trackDifficulty={track?.difficulty} journeyLevel={journeyStep(puzzle.id) ?? undefined} /> : null}
+      {isAdmin && !isPictureMode ? <AdminGameNavigation key={`admin:${puzzle.id}`} currentDay={puzzle.date} trackDifficulty={track?.difficulty} journeyLevel={journeyStep(puzzle.id) ?? undefined} /> : null}
       <div className={difficultyStyles.toolbar}>
         <span className={difficultyStyles.badge} data-difficulty={difficulty}>{mode.label} mod</span>
         {onOpenRules ? (
