@@ -44,7 +44,8 @@
   },
   "overrides": {
     "minimatch": "11.0.10",
-    "cross-spawn": "7.1.1"
+    "cross-spawn": "7.1.1",
+    "plist": "5.1.2"
   },
   "expo": {
     "install": {
@@ -52,7 +53,8 @@
         "@expo/metro-runtime",
         "expo",
         "expo-dev-client",
-        "expo-sqlite"
+        "expo-sqlite",
+        "react-native-worklets"
       ]
     }
   }
