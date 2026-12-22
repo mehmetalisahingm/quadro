@@ -3,6 +3,8 @@ import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   AccessibilityInfo,
+  BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -35,6 +37,7 @@ import type { Metric, Period } from "../progress/missions";
 import type { MissionStatus, Mode } from "../progress/progress";
 import type { ProgressSummary } from "../progress/session";
 import { palette, type Palette } from "../theme";
+import { backAction, type Panel } from "./back";
 import { describePiece, pieceSize, PieceView } from "./PieceView";
 import { useWordsGame } from "./useWordsGame";
 
@@ -83,7 +86,18 @@ export function GameScreen() {
   const pendingJoker = jokerChoice && state.tray[jokerChoice.slot] === jokerChoice.piece && canPlaceAt(jokerChoice.slot, jokerChoice.row, jokerChoice.col) ? jokerChoice : null;
   const [hover, setHover] = useState<Hover>(null);
   const [dragSlot, setDragSlot] = useState<number | null>(null);
-  const [panel, setPanel] = useState<"closed" | "open" | "confirm-new" | "confirm-erase">("closed");
+  const [panel, setPanel] = useState<Panel>("closed");
+  const onBack = backAction(panel, pendingJoker !== null);
+  useEffect(() => {
+    // Yalnız kapatılacak bir katman varken dinlenir; yoksa geri tuşu sistemde kalır.
+    if (Platform.OS !== "android" || onBack === "exit") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (onBack === "cancel-joker") setPendingJoker(null);
+      else setPanel(onBack === "open-settings" ? "open" : "closed");
+      return true;
+    });
+    return () => subscription.remove();
+  }, [onBack]);
   const haptics = settings.haptics;
   const t = createTranslator(resolveLocale(settings.locale, deviceLanguage()));
   const nextLocale = (current: LocalePreference): LocalePreference =>
@@ -465,7 +479,7 @@ export function GameScreen() {
                 <Text style={[styles.cardText, { color: colors.accent, fontWeight: "700" }]}>{localeName(settings.locale)}</Text>
               </Pressable>
               <Text style={[styles.small, { color: colors.muted }]}>
-                {t("stats", { best: records.best, games: records.games, words: records.words })}
+                {t("stats", { best, games: records.games, words: records.words })}
                 {records.longestWord > 0 ? t("statsLongest", { length: records.longestWord }) : ""}
               </Text>
               <ProgressSection progress={progress} t={t} colors={colors} onClaim={claim} onTheme={chooseTheme} scheme={scheme} />
