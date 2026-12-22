@@ -74,7 +74,9 @@ export function GameScreen() {
 
   const [selected, setSelected] = useState<number | null>(null);
   /** Joker taşı konulacak yer: harf seçilene kadar bekler (#215). */
-  const [pendingJoker, setPendingJoker] = useState<{ slot: number; row: number; col: number } | null>(null);
+  const [jokerChoice, setPendingJoker] = useState<{ slot: number; row: number; col: number; piece: Piece } | null>(null);
+  // Seçim, açıldığı taşa bağlıdır: mod değişir, tepsi karışır ya da yer dolarsa düşer; harf başka oyuna gitmez.
+  const pendingJoker = jokerChoice && state.tray[jokerChoice.slot] === jokerChoice.piece && canPlaceAt(jokerChoice.slot, jokerChoice.row, jokerChoice.col) ? jokerChoice : null;
   const [hover, setHover] = useState<Hover>(null);
   const [dragSlot, setDragSlot] = useState<number | null>(null);
   const [panel, setPanel] = useState<"closed" | "open" | "confirm-new" | "confirm-erase">("closed");
@@ -128,7 +130,7 @@ export function GameScreen() {
     const piece = state.tray[slot];
     if (piece && isJokerPiece(piece) && !letter) {
       // Harf seçilmeden joker konmaz: seçim ekranı açılır; vazgeçilirse taş tepside kalır.
-      setPendingJoker({ slot, row, col });
+      setPendingJoker({ slot, row, col, piece });
       return true;
     }
     const result = tryPlace(slot, row, col, letter);
