@@ -19,5 +19,5 @@ export { createWordSource } from "./wordSource";
 export type { WordSourceOptions } from "./wordSource";
 export { builderPolicy, evaluateMove, greedyPolicy, legalMoves, POLICIES, randomPolicy } from "./sim/policies";
 export type { Evaluation, Policy, PolicyContext, PolicyName } from "./sim/policies";
-export { playGame, summarize } from "./sim/simulate";
+export { playGame, rotateUntilPlayable, summarize } from "./sim/simulate";
 export type { Distribution, GameRecord, PlayOptions, Summary } from "./sim/simulate";

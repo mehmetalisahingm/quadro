@@ -45,7 +45,10 @@ export function PieceView({ piece, cell, gap, colors, dimmed = false }: Props) {
           ]}
         >
           <Text style={[styles.letter, { fontSize: cell * 0.5, color: c.gold ? GOLD.ink : colors.tileInk }]}>{c.letter === "*" ? "?" : c.letter}</Text>
-          {c.gold ? <Text style={[styles.star, { fontSize: Math.max(7, cell * 0.22), color: GOLD.star }]}>★</Text> : null}
+          {/* Yıldız hücreyle orantılı: tepsideki küçük taşta harfin üstüne binmesin. */}
+          {c.gold ? (
+            <Text style={[styles.star, { fontSize: Math.max(5, cell * 0.26), lineHeight: Math.max(5, cell * 0.26), right: Math.max(1, cell * 0.06), color: GOLD.star }]}>★</Text>
+          ) : null}
         </View>
       ))}
     </View>
@@ -55,5 +58,5 @@ export function PieceView({ piece, cell, gap, colors, dimmed = false }: Props) {
 const styles = StyleSheet.create({
   tile: { position: "absolute", alignItems: "center", justifyContent: "center" },
   letter: { fontWeight: "700" },
-  star: { position: "absolute", top: 1, right: 3 },
+  star: { position: "absolute", top: 1 },
 });
