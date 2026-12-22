@@ -22,6 +22,14 @@ export type EngineConfig = {
    * kural kapalı sayılır: süren oyunlar eski kuralla biter.
    */
   readonly requireBoardLetter?: boolean;
+  /**
+   * Karıştırma gücü (#215): bu uzunlukta ya da daha uzun her kelime bir karıştırma hakkı kazandırır.
+   * Hak tepsideki bütün parçaları yeniler; hamle sayılmaz, puan vermez, skoru destekli yapmaz (oyunla
+   * kazanılır, satın alınmaz). Eski kayıtlarda alan yoktur: güç kapalı.
+   */
+  readonly shuffleWordLength?: number;
+  /** Aynı anda biriktirilebilecek en çok karıştırma hakkı. */
+  readonly maxShuffles?: number;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -34,6 +42,8 @@ export const DEFAULT_CONFIG: EngineConfig = {
   minWordLength: 3,
   directions: ["horizontal", "vertical"],
   requireBoardLetter: true,
+  shuffleWordLength: 6,
+  maxShuffles: 3,
   lengthFactor: 10,
   comboStep: 0.5,
 };

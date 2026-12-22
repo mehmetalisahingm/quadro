@@ -1,6 +1,7 @@
 import {
   applyMove,
   canPlace,
+  shuffle,
   type GameState,
   type MoveResult,
   type Position,
@@ -146,14 +147,16 @@ export function useWordsGame() {
       });
 
       const lengths = outcome.result.words.map((w) => w.word.length);
-      const nextMeta: GameMeta = { ...meta, longestWord: Math.max(meta.longestWord, ...lengths, 0) };
+      // Karıştırmayla (#215) süren oyun ikinci kez bitebilir; oyun sayısı, görev ve ölçüm yalnız ilk bitişi sayar.
+      const firstEnd = outcome.state.over && !meta.counted;
+      const nextMeta: GameMeta = { ...meta, longestWord: Math.max(meta.longestWord, ...lengths, 0), ...(outcome.state.over ? { counted: true as const } : {}) };
       persistence.saveGame(outcome.state, nextMeta, mode);
       let nextRecords = persistence.recordWords(records, lengths);
       // Rekor sonsuz modun rekorudur; günlük ve haftalık tahtalar herkeste aynı olduğu için ayrı tutulur (sonra).
-      if (outcome.state.over && mode === "endless") nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
+      if (outcome.state.over && mode === "endless") nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted, meta.counted);
       // İlerleme oyun kaydından sonra yazılır: süreç arada ölürse hamle yeniden sayılmaz, en kötü ihtimalle hiç sayılmaz.
       const moveTime = Date.now();
-      let nextProgress = afterMove(progress, outcome.state, outcome.result, moveTime, mode, nextMeta.gameId);
+      let nextProgress = afterMove(progress, { ...outcome.state, over: firstEnd }, outcome.result, moveTime, mode, nextMeta.gameId);
       if (outcome.state.over && mode === "daily" && nextMeta.period !== undefined) {
         const completed = completeDaily(nextProgress, nextMeta.period, moveTime);
         if (completed.claimed.length > nextProgress.claimed.length) setNotice("noticeDailyDone");
@@ -161,7 +164,7 @@ export function useWordsGame() {
       }
       persistence.saveProgress(nextProgress);
 
-      metrics.move(lengths.length, outcome.state.over);
+      metrics.move(lengths.length, firstEnd);
 
       setState(outcome.state);
       setMeta(nextMeta);
@@ -200,13 +203,24 @@ export function useWordsGame() {
     [progress, persistence],
   );
 
+  /** Kazanılmış karıştırma hakkıyla tepsiyi yeniler (#215). Hamle sayılmaz; seçim ve son hamle sıfırlanır. */
+  const shuffleTray = useCallback(() => {
+    const outcome = shuffle(state, GAME_SOURCE);
+    if (!outcome.ok) return false;
+    persistence.saveGame(outcome.state, meta, mode);
+    setState(outcome.state);
+    setLastMove(null);
+    setShortWord(null);
+    return true;
+  }, [state, meta, persistence, mode]);
+
   /**
    * Ücretsiz yeniden başlatma. Sonsuz modda yarım bırakılan oyunun skoru da rekora işlenir. Günlük ve
    * haftalık modda aynı dönemin tahtası baştan açılır (dönem geçtiyse yeni dönemin tahtası).
    */
   const restart = useCallback(() => {
     let nextRecords = records;
-    if (mode === "endless" && !state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
+    if (mode === "endless" && !state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted, meta.counted);
     const fresh = newModeGame(mode, Date.now(), newGameId, freshSeed, GAME_SOURCE);
     persistence.clearGame(mode);
     persistence.saveGame(fresh.state, fresh.meta, mode);
@@ -286,6 +300,7 @@ export function useWordsGame() {
     restart,
     updateSettings,
     eraseAll,
+    shuffleTray,
     claim,
     chooseTheme,
     switchMode,

@@ -56,6 +56,8 @@ export type Settings = {
 export type GameMeta = {
   readonly longestWord: number;
   readonly assisted: boolean;
+  /** Oyun bir kez bitip sayıldı. Karıştırma (#215) bitmiş oyunu sürdürebilir; ikinci bitiş yeni oyun sayılmaz. */
+  readonly counted?: true;
   /** Oyuna özgü kimlik: aynı tohumla yeniden oynanan günlük oyunun hamleleri ayrı sayılır. Eski kayıtlarda yok. */
   readonly gameId?: string;
   /** Günlük oyunda gün, haftalıkta hafta numarası: dönem geçince eski oyun devam ettirilmez. */
@@ -138,9 +140,10 @@ export function createPersistence(store: KeyValueStore) {
   function loadMeta(slot: GameSlot = "endless"): GameMeta {
     const m = parseJson(safeGet(gameKeys(slot).meta));
     if (!m || !isCount(m.longestWord) || typeof m.assisted !== "boolean") return EMPTY_META;
-    const meta: { longestWord: number; assisted: boolean; gameId?: string; period?: number } = { longestWord: m.longestWord, assisted: m.assisted };
+    const meta: { longestWord: number; assisted: boolean; gameId?: string; period?: number; counted?: true } = { longestWord: m.longestWord, assisted: m.assisted };
     if (typeof m.gameId === "string" && m.gameId.length > 0 && m.gameId.length <= 64) meta.gameId = m.gameId;
     if (isCount(m.period)) meta.period = m.period;
+    if (m.counted === true) meta.counted = true;
     return meta;
   }
 
@@ -171,11 +174,14 @@ export function createPersistence(store: KeyValueStore) {
     return next;
   }
 
-  /** Oyun bittiğinde (ya da yeni oyuna geçildiğinde) skor ilgili rekora işlenir. */
-  function recordGameEnd(records: Records, score: number, assisted: boolean): Records {
+  /**
+   * Oyun bittiğinde (ya da yeni oyuna geçildiğinde) skor ilgili rekora işlenir.
+   * `counted`: bu oyun daha önce bitip sayıldıysa yalnız rekor güncellenir, oyun sayısı artmaz.
+   */
+  function recordGameEnd(records: Records, score: number, assisted: boolean, counted = false): Records {
     const next: Records = {
       ...records,
-      games: records.games + 1,
+      games: records.games + (counted ? 0 : 1),
       best: assisted ? records.best : Math.max(records.best, score),
       bestAssisted: assisted ? Math.max(records.bestAssisted, score) : records.bestAssisted,
     };

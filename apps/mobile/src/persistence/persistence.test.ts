@@ -113,6 +113,16 @@ describe("rekorlar ve ayarlar", () => {
     expect(persistence.loadRecords()).toEqual(records);
   });
 
+  it("karıştırmayla süren oyunun ikinci bitişi yeni oyun sayılmaz, rekor yine yükselir", () => {
+    const store = memoryStore();
+    const persistence = createPersistence(store);
+    const first = persistence.recordGameEnd(EMPTY_RECORDS, 900, false);
+    const second = persistence.recordGameEnd(first, 1500, false, true);
+    expect(second).toMatchObject({ games: 1, best: 1500 });
+    persistence.saveGame(playedGame(19, 2), { longestWord: 4, assisted: false, counted: true }, "daily");
+    expect(createPersistence(store).loadGame("daily")).toMatchObject({ source: "main", meta: { longestWord: 4, assisted: false, counted: true } });
+  });
+
   it("kelime sayısı ve en uzun kelime uzunluğu birikir", () => {
     const persistence = createPersistence(memoryStore());
     let records = persistence.recordWords(EMPTY_RECORDS, [4, 6]);
