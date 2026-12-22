@@ -43,7 +43,12 @@ export type Settings = {
 };
 
 /** Süren oyunun motor dışı bilgileri: paylaşım ve rekor ayrımı için. */
-export type GameMeta = { readonly longestWord: number; readonly assisted: boolean };
+export type GameMeta = {
+  readonly longestWord: number;
+  readonly assisted: boolean;
+  /** Oyun bir kez bitip sayıldı. Karıştırma (#215) bitmiş oyunu sürdürebilir; ikinci bitiş yeni oyun sayılmaz. */
+  readonly counted?: true;
+};
 export const EMPTY_META: GameMeta = { longestWord: 0, assisted: false };
 
 export const EMPTY_RECORDS: Records = { version: 1, best: 0, bestAssisted: 0, games: 0, words: 0, longestWord: 0 };
@@ -119,7 +124,7 @@ export function createPersistence(store: KeyValueStore) {
   function loadMeta(): GameMeta {
     const m = parseJson(safeGet(KEYS.gameMeta));
     if (!m || !isCount(m.longestWord) || typeof m.assisted !== "boolean") return EMPTY_META;
-    return { longestWord: m.longestWord, assisted: m.assisted };
+    return { longestWord: m.longestWord, assisted: m.assisted, ...(m.counted === true ? { counted: true as const } : {}) };
   }
 
   function clearGame() {
@@ -148,11 +153,14 @@ export function createPersistence(store: KeyValueStore) {
     return next;
   }
 
-  /** Oyun bittiğinde (ya da yeni oyuna geçildiğinde) skor ilgili rekora işlenir. */
-  function recordGameEnd(records: Records, score: number, assisted: boolean): Records {
+  /**
+   * Oyun bittiğinde (ya da yeni oyuna geçildiğinde) skor ilgili rekora işlenir.
+   * `counted`: bu oyun daha önce bitip sayıldıysa yalnız rekor güncellenir, oyun sayısı artmaz.
+   */
+  function recordGameEnd(records: Records, score: number, assisted: boolean, counted = false): Records {
     const next: Records = {
       ...records,
-      games: records.games + 1,
+      games: records.games + (counted ? 0 : 1),
       best: assisted ? records.best : Math.max(records.best, score),
       bestAssisted: assisted ? Math.max(records.bestAssisted, score) : records.bestAssisted,
     };
