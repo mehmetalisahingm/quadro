@@ -6,6 +6,7 @@
 export const tr = {
   brand: "QUADRO WORDS",
   bestLabel: "Rekor {best}",
+  bestEndlessLabel: "Sonsuz rekoru {best}",
   scoreLabel: "Puan {score}",
   gainWords: "{count} kelime",
   settings: "Ayarlar",
@@ -36,7 +37,8 @@ export const tr = {
   erase: "Sil",
   cancel: "Vazgeç",
   overTitle: "Oyun bitti",
-  overBody: "Hiçbir parça sığmıyor. Puan {score} · {words} kelime · rekor {best}",
+  overBody: "Hiçbir parça sığmıyor. Puan {score} · {words} kelime",
+  overBest: " · rekor {best}",
   overAssisted: " · destekli rekor {best}",
   playAgain: "Yeniden oyna",
   share: "Sonucu paylaş",

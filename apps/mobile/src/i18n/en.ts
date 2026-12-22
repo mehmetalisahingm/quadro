@@ -8,6 +8,7 @@ import type { Messages } from "./tr";
 export const en: Messages = {
   brand: "QUADRO WORDS",
   bestLabel: "Best {best}",
+  bestEndlessLabel: "Endless best {best}",
   scoreLabel: "Score {score}",
   gainWords: "{count} word|{count} words",
   settings: "Settings",
@@ -38,7 +39,8 @@ export const en: Messages = {
   erase: "Delete",
   cancel: "Cancel",
   overTitle: "Game over",
-  overBody: "No piece fits. Score {score} · {words} words · best {best}",
+  overBody: "No piece fits. Score {score} · {words} words",
+  overBest: " · best {best}",
   overAssisted: " · assisted best {best}",
   playAgain: "Play again",
   share: "Share result",
