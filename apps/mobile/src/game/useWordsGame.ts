@@ -141,16 +141,18 @@ export function useWordsGame() {
       });
 
       const lengths = outcome.result.words.map((w) => w.word.length);
-      const nextMeta: GameMeta = { ...meta, longestWord: Math.max(meta.longestWord, ...lengths, 0) };
+      // Karıştırmayla (#215) süren oyun ikinci kez bitebilir; oyun sayısı, görev ve ölçüm yalnız ilk bitişi sayar.
+      const firstEnd = outcome.state.over && !meta.counted;
+      const nextMeta: GameMeta = { ...meta, longestWord: Math.max(meta.longestWord, ...lengths, 0), ...(outcome.state.over ? { counted: true as const } : {}) };
       persistence.saveGame(outcome.state, nextMeta);
       let nextRecords = persistence.recordWords(records, lengths);
-      if (outcome.state.over) nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted);
+      if (outcome.state.over) nextRecords = persistence.recordGameEnd(nextRecords, outcome.state.score, nextMeta.assisted, meta.counted);
       // İlerleme oyun kaydından sonra yazılır: süreç arada ölürse hamle yeniden sayılmaz, en kötü ihtimalle hiç sayılmaz.
       const moveTime = Date.now();
-      const nextProgress = afterMove(progress, outcome.state, outcome.result, moveTime);
+      const nextProgress = afterMove(progress, { ...outcome.state, over: firstEnd }, outcome.result, moveTime);
       persistence.saveProgress(nextProgress);
 
-      metrics.move(lengths.length, outcome.state.over);
+      metrics.move(lengths.length, firstEnd);
 
       setState(outcome.state);
       setMeta(nextMeta);
@@ -204,7 +206,7 @@ export function useWordsGame() {
 
   const restart = useCallback(() => {
     let nextRecords = records;
-    if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted);
+    if (!state.over && state.moveCount > 0) nextRecords = persistence.recordGameEnd(records, state.score, meta.assisted, meta.counted);
     const fresh = createGame({ seed: freshSeed(), source: GAME_SOURCE });
     persistence.clearGame();
     persistence.saveGame(fresh, EMPTY_META);
