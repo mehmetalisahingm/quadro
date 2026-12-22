@@ -96,6 +96,8 @@ Expo Go yerine **development build** ile çalışır.
 
 - **Yerel derleme** (Android Studio ve SDK kurulu olmalı): `npm run android`. `android/` klasörü
   üretilen çıktıdır ve git'e girmez (Continuous Native Generation).
+- **Windows'ta yol sınırı:** Android SDK'daki CMake 3.22.1'in ninja'sı 260 karakterden uzun yolları açamaz.
+  Projeyi kısa bir klasöre (ör. `C:\qw`) koy ve uygulama modülünde CMake 3.31.6 kullan.
 - **EAS derlemesi:** `eas build --profile development --platform android`. Çıkan APK cihaza
   kurulur, ardından `npm start` ile geliştirme sunucusuna bağlanır.
 
@@ -109,7 +111,8 @@ Expo Go yerine **development build** ile çalışır.
 
 ## Android hedefi
 
-- `targetSdkVersion` ve `compileSdkVersion` 36 (Android 16). Google Play, 31 Ağustos 2026'dan
+- `targetSdkVersion` 36 (Android 16), `compileSdkVersion` 37: Expo SDK 58 kütüphaneleri 37'den düşük
+  sürümle derlenmiyor. Google Play, 31 Ağustos 2026'dan
   itibaren yeni uygulama ve güncellemelerde API 36 istiyor:
   [Google Play hedef API şartı](https://support.google.com/googleplay/android-developer/answer/11926878).
 - Uygulama kimliği önerisi `tr.com.playquadro.words`. Mağazaya kaydetmeden önce sahip onayı
