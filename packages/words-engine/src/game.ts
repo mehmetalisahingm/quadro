@@ -1,6 +1,6 @@
 import type { Board, Cell, Position } from "./board";
 import { resolveConfig, type EngineConfig } from "./config";
-import { naivePieceSource, type Piece, type PieceSource } from "./pieces";
+import { naivePieceSource, rotatePiece, type Piece, type PieceSource } from "./pieces";
 import { clearedCells, findWords, scoreWords, type Dictionary, type FoundWord } from "./words";
 
 /** Motorun sürümü: snapshot ve replay kayıtları bu değeri taşır. Kural değişince artar. */
@@ -124,6 +124,21 @@ export function hasAnyLegalPlacement(state: GameState): boolean {
       }
     }
   }
+  // Döndürme açıksa (#215) oyun, parçanın başka bir yönü sığdıkça bitmez.
+  if (state.config.allowRotation) {
+    for (let slot = 0; slot < state.tray.length; slot++) {
+      let piece = state.tray[slot]!;
+      for (let turn = 1; turn < 4; turn++) {
+        piece = rotatePiece(piece);
+        const turned = { ...state, tray: state.tray.map((p, i) => (i === slot ? piece : p)) };
+        for (let row = 0; row < state.config.boardSize; row++) {
+          for (let col = 0; col < state.config.boardSize; col++) {
+            if (canPlace(turned, slot, row, col)) return true;
+          }
+        }
+      }
+    }
+  }
   return false;
 }
 
@@ -183,6 +198,22 @@ export function applyMove(
   };
   const over = !hasAnyLegalPlacement(next);
   return { ok: true, state: { ...next, over }, result: { placed, words, cleared, points, over } };
+}
+
+export type RotateOutcome = { readonly ok: true; readonly state: GameState } | { readonly ok: false; readonly reason: "bad-slot" | "game-over" | "disabled" };
+
+/**
+ * Döndürme (#215): tepsideki parçayı saat yönünde 90° döndürür. Hamle sayılmaz, bedeli yoktur, üreteci
+ * değiştirmez (belirlenimci). Döndürme açıkken oyun sonu da parçaların her yönüne bakar: bir yön
+ * sığıyorsa oyun bitmez.
+ */
+export function rotate(state: GameState, slot: number): RotateOutcome {
+  if (!state.config.allowRotation) return { ok: false, reason: "disabled" };
+  if (state.over) return { ok: false, reason: "game-over" };
+  const piece = state.tray[slot];
+  if (!piece || !Number.isInteger(slot)) return { ok: false, reason: "bad-slot" };
+  const tray = state.tray.map((p, i) => (i === slot ? rotatePiece(p) : p));
+  return { ok: true, state: { ...state, tray } };
 }
 
 export type ShuffleOutcome =

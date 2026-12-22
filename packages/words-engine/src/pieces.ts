@@ -124,3 +124,19 @@ export function createWeightedSource(
     return { piece: makePiece(id, shapePick.value, chosen), rng: state };
   };
 }
+
+/**
+ * Parçayı saat yönünde 90° döndürür (#215). Harfler hücreleriyle birlikte döner; sonuç okuma sırasına
+ * dizilir ve aynı geometrideki şekle eşlenir. Kimlik korunur. Tek harf ve kare (harfleri dönerek) desteklenir.
+ * Dört kez döndürmek parçayı başa getirir.
+ */
+export function rotatePiece(piece: Piece): Piece {
+  const height = Math.max(...piece.cells.map((c) => c.dr)) + 1;
+  const turned = piece.cells
+    .map((c) => ({ dr: c.dc, dc: height - 1 - c.dr, letter: c.letter }))
+    .sort((a, b) => a.dr - b.dr || a.dc - b.dc);
+  const key = turned.map((c) => `${c.dr},${c.dc}`).join(";");
+  const shape = SHAPE_IDS.find((id) => (SHAPES[id] as readonly (readonly [number, number])[]).map(([r, c]) => `${r},${c}`).join(";") === key);
+  if (!shape) throw new RangeError(`Döndürülmüş şekil tanınmadı: ${piece.shape}`);
+  return { id: piece.id, shape, cells: turned };
+}

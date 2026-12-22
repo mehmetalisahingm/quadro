@@ -66,8 +66,9 @@ export function GameScreen() {
   const scheme = useColorScheme();
   const { height: windowHeight } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
-  const { mode, state, meta, best, records, settings, progress, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, shuffleTray, claim, chooseTheme, switchMode, canPlaceAt } =
+  const { mode, state, meta, best, records, settings, progress, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, shuffleTray, rotateSlot, claim, chooseTheme, switchMode, canPlaceAt } =
     useWordsGame();
+  const canRotate = state.config.allowRotation === true;
   const shuffles = state.shuffles ?? 0;
   const colors = palette(scheme, progress.theme);
   const size = state.config.boardSize;
@@ -353,7 +354,19 @@ export function GameScreen() {
         ))}
       </View>
 
-      {shuffles > 0 && !state.over ? (
+      {(canRotate && selected !== null && !state.over) || (shuffles > 0 && !state.over) ? (
+        <View style={styles.trayActions}>
+          {canRotate && selected !== null && !state.over ? (
+            <Pressable
+              onPress={() => rotateSlot(selected)}
+              accessibilityRole="button"
+              accessibilityHint={t("rotateHint")}
+              style={[styles.button, styles.outline, { borderColor: colors.ink }]}
+            >
+              <Text style={[styles.buttonText, { color: colors.ink }]}>{t("rotate")}</Text>
+            </Pressable>
+          ) : null}
+          {shuffles > 0 && !state.over ? (
         <Pressable
           onPress={() => {
             setSelected(null);
@@ -365,6 +378,8 @@ export function GameScreen() {
         >
           <Text style={[styles.buttonText, { color: colors.accent }]}>{t("shuffle", { count: shuffles })}</Text>
         </Pressable>
+          ) : null}
+        </View>
       ) : null}
 
       {dragPiece ? (
@@ -728,6 +743,7 @@ const styles = StyleSheet.create({
   cellLetter: { fontWeight: "700" },
   flash: { alignItems: "center", justifyContent: "center" },
   shuffle: { alignSelf: "center" },
+  trayActions: { flexDirection: "row", gap: 10, justifyContent: "center" },
   tray: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: TRAY_GAP, marginTop: 8 },
   slot: { alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: 16 },
   preview: { position: "absolute", left: 0, top: 0 },

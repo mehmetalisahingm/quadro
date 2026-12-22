@@ -1,6 +1,7 @@
 import {
   applyMove,
   canPlace,
+  rotate,
   shuffle,
   type GameState,
   type MoveResult,
@@ -214,6 +215,18 @@ export function useWordsGame() {
     return true;
   }, [state, meta, persistence, mode]);
 
+  /** Tepsideki parçayı saat yönünde döndürür (#215). Ücretsiz, hamle sayılmaz. */
+  const rotateSlot = useCallback(
+    (slot: number) => {
+      const outcome = rotate(state, slot);
+      if (!outcome.ok) return false;
+      persistence.saveGame(outcome.state, meta, mode);
+      setState(outcome.state);
+      return true;
+    },
+    [state, meta, persistence, mode],
+  );
+
   /**
    * Ücretsiz yeniden başlatma. Sonsuz modda yarım bırakılan oyunun skoru da rekora işlenir. Günlük ve
    * haftalık modda aynı dönemin tahtası baştan açılır (dönem geçtiyse yeni dönemin tahtası).
@@ -301,6 +314,7 @@ export function useWordsGame() {
     updateSettings,
     eraseAll,
     shuffleTray,
+    rotateSlot,
     claim,
     chooseTheme,
     switchMode,
