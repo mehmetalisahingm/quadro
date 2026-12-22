@@ -65,6 +65,7 @@ export const tr = {
   missionValue: "{value}/{target}",
   claim: "+{xp} XP al",
   claimed: "Alındı",
+  noticeShortWord: "{word} sayılmaz: kelime en az {min} harf olmalı.",
   modes: "Oyun modu",
   modeEndless: "Sonsuz",
   modeDaily: "Günlük",

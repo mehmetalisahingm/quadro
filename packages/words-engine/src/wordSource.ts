@@ -1,4 +1,4 @@
-import { makePiece, SHAPES, type Piece, type PieceSource, type ShapeId } from "./pieces";
+import { createWeightedSource, makePiece, SHAPES, TURKISH_LETTER_WEIGHTS, type Piece, type PieceSource, type ShapeId } from "./pieces";
 import { randomStep } from "./random";
 
 /**
@@ -11,7 +11,8 @@ import { randomStep } from "./random";
  *    bir parça verilir: KANA + L, ya da _ERS → D.
  * 2. **Eş** (`partnerRate` olasılıkla): tepsideki düz bir parça bir kelimenin başı ya da sonuysa eksik kısmı
  *    verilir (KAR → DEŞ). Tepsideki parçalar birbirini tamamlar.
- * 3. **Kesit**: sözlükten bir kelime seçilir; parça kelimenin başı ya da sonudur. Ortadan kesilmez, kelimenin
+ * 3. **Rastgele** (`randomRate` olasılıkla): harfler Türkçe sıklığıyla seçilir; zorluk ayarıdır.
+ * 4. **Kesit**: sözlükten bir kelime seçilir; parça kelimenin başı ya da sonudur. Ortadan kesilmez, kelimenin
  *    tamamı da olmaz (tam kelime konduğu anda kendiliğinden silinirdi).
  *
  * Saf ve belirlenimcidir: aynı (rng, bağlam) aynı parçayı verir. Sözlük üreticiye bir kez verilir; motor
@@ -24,6 +25,13 @@ export type WordSourceOptions = {
   readonly bentRate?: number;
   /** Tamamlama olmadığında tepsideki parçanın devamını verme olasılığı (0–1). */
   readonly partnerRate?: number;
+  /**
+   * Kesit yerine harfleri Türkçe sıklığıyla rastgele seçilmiş parça verme olasılığı (0–1). Zorluk ayarı:
+   * büyük sözlükte kelime kesitleri oyunu fazla kolaylaştırır; biraz rastgelelik oyuncuyu düşündürür.
+   */
+  readonly randomRate?: number;
+  /** Rastgele parçaların harf ağırlıkları (ör. derlenmiş sözlüğün letterFrequency alanı). */
+  readonly letterWeights?: Readonly<Record<string, number>>;
 };
 
 type Line = { cells: { row: number; col: number }[]; vertical: boolean };
@@ -79,6 +87,8 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
   const completeRate = options.completeRate ?? 0.5;
   const bentRate = options.bentRate ?? 0.15;
   const partnerRate = options.partnerRate ?? 0.5;
+  const randomRate = options.randomRate ?? 0;
+  const randomSource = createWeightedSource(options.letterWeights ?? TURKISH_LETTER_WEIGHTS);
 
   function completions(board: readonly (readonly (string | null)[])[], minLength: number): Completion[] {
     const found: Completion[] = [];
@@ -239,6 +249,11 @@ export function createWordSource(dictionaryWords: Iterable<string>, options: Wor
         const made = partner(state, context.id, context.tray, context.minWordLength ?? 3);
         if (made) return made;
       }
+    }
+    if (randomRate > 0) {
+      const roll = next(state);
+      state = roll.rng;
+      if (roll.value < randomRate) return randomSource(state, context);
     }
     return fragment(state, context.id, context.minWordLength ?? 3);
   };

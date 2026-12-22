@@ -66,7 +66,7 @@ export function GameScreen() {
   const scheme = useColorScheme();
   const { height: windowHeight } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
-  const { mode, state, meta, best, records, settings, progress, notice, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, chooseTheme, switchMode, canPlaceAt } =
+  const { mode, state, meta, best, records, settings, progress, notice, shortWord, lastMove, tryPlace, restart, updateSettings, eraseAll, claim, chooseTheme, switchMode, canPlaceAt } =
     useWordsGame();
   const colors = palette(scheme, progress.theme);
   const size = state.config.boardSize;
@@ -282,7 +282,9 @@ export function GameScreen() {
         <Text style={[styles.hint, { color: colors.muted }]}>{t(mode === "daily" ? "modeHintDaily" : "modeHintWeekly")}</Text>
       ) : (
         <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
-          {(notice ? t(notice) : null) ?? (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
+          {(notice ? t(notice) : null) ??
+            (shortWord ? t("noticeShortWord", { word: shortWord, min: state.config.minWordLength }) : null) ??
+            (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
         </Text>
       )}
 

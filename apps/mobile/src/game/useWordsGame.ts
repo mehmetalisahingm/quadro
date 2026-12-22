@@ -24,6 +24,7 @@ import type { Period } from "../progress/missions";
 import { claimMission, completeDaily, EMPTY_PROGRESS, selectTheme, type Mode, type Progress } from "../progress/progress";
 import { afterMove, newModeGame, openModeGame, summarize } from "../progress/session";
 import { GAME_DICTIONARY, GAME_SOURCE } from "./dictionary";
+import { shortWordHint } from "./hints";
 
 export type LastMove = { readonly result: MoveResult; readonly id: number; readonly clearedLetters: readonly (Position & { letter: string })[] };
 
@@ -102,6 +103,8 @@ export function useWordsGame() {
     };
   }, []);
   const [notice, setNotice] = useState<MessageKey | null>(initial.notice);
+  /** Son hamle iki harfli bir kelime kurduysa o kelime: "en az 3 harf" ipucu için (kelime silinmez). */
+  const [shortWord, setShortWord] = useState<string | null>(null);
   const [lastMove, setLastMove] = useState<LastMove | null>(null);
   const moveId = useRef(0);
 
@@ -165,6 +168,7 @@ export function useWordsGame() {
       setRecords(nextRecords);
       setProgress(nextProgress);
       setNow(moveTime);
+      setShortWord(outcome.result.words.length === 0 ? shortWordHint(outcome.state.board, outcome.result.placed) : null);
       moveId.current += 1;
       setLastMove({ result: outcome.result, id: moveId.current, clearedLetters });
       return outcome.result;
@@ -210,6 +214,7 @@ export function useWordsGame() {
     setState(fresh.state);
     setMeta(fresh.meta);
     setLastMove(null);
+    setShortWord(null);
   }, [state, meta, records, persistence, mode]);
 
   /** Mod değiştirir. Bırakılan modun oyunu kayıtlı kalır; dönülünce oradan sürer. */
@@ -223,6 +228,7 @@ export function useWordsGame() {
       setState(game.state);
       setMeta(game.meta);
       setLastMove(null);
+      setShortWord(null);
       setNotice(game.notice);
       setNow(openTime);
       setSettings((current) => {
@@ -257,6 +263,7 @@ export function useWordsGame() {
     setState(fresh.state);
     setMeta(fresh.meta);
     setLastMove(null);
+    setShortWord(null);
     setNotice("noticeErased");
   }, [persistence, metrics]);
 
@@ -273,6 +280,7 @@ export function useWordsGame() {
     settings,
     progress: summary,
     notice,
+    shortWord,
     lastMove,
     tryPlace,
     restart,

@@ -67,6 +67,7 @@ export const en: Messages = {
   missionValue: "{value}/{target}",
   claim: "Claim +{xp} XP",
   claimed: "Claimed",
+  noticeShortWord: "{word} does not count: words need at least {min} letters.",
   modes: "Game mode",
   modeEndless: "Endless",
   modeDaily: "Daily",
