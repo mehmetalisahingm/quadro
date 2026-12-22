@@ -110,7 +110,7 @@ export function createPersistence(store: KeyValueStore) {
    * Süren oyunu yükler: önce ana kayıt, o bozuksa yedek. Bitmiş oyun devam ettirilmez.
    * İkisi de bozuksa `corrupt` döner ve çağıran yeni oyun başlatır.
    */
-  function loadGame(slot: GameSlot = "endless"): LoadResult {
+  function loadGame(slot: GameSlot): LoadResult {
     const keys = gameKeys(slot);
     const mainRaw = safeGet(keys.game);
     const main = mainRaw ? parseState(mainRaw) : null;
@@ -127,7 +127,7 @@ export function createPersistence(store: KeyValueStore) {
    * yazılır. Her yazma tek başına atomik olduğu için süreç arada öldürülse bile en az bir geçerli
    * kayıt kalır.
    */
-  function saveGame(state: GameState, meta: GameMeta, slot: GameSlot = "endless"): boolean {
+  function saveGame(state: GameState, meta: GameMeta, slot: GameSlot): boolean {
     const keys = gameKeys(slot);
     const current = safeGet(keys.game);
     if (current && parseState(current)) safeSet(keys.backup, current);
@@ -144,7 +144,7 @@ export function createPersistence(store: KeyValueStore) {
     return meta;
   }
 
-  function clearGame(slot: GameSlot = "endless") {
+  function clearGame(slot: GameSlot) {
     const keys = gameKeys(slot);
     safeRemove(keys.game);
     safeRemove(keys.backup);
