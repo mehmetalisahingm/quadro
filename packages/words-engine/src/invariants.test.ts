@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { Position } from "./board";
 import { applyMove, createGame, hasAnyLegalPlacement, legalPlacements, rescue, rotate, type GameState } from "./game";
+import { TURKISH_ALPHABET } from "./dictionary";
+import { isJokerPiece } from "./pieces";
 import { createRandom, seedFromString } from "./random";
 import { parseState, replay, serializeState, type ReplayAction } from "./replay";
 import { scoreWords, type Dictionary } from "./words";
@@ -57,7 +59,10 @@ function playOne(seed: number, stats: Stats): void {
       state = rescued.state;
       continue;
     }
-    let options = state.tray.flatMap((_, slot) => legalPlacements(state, slot).map((p) => ({ slot, ...p })));
+    // Joker (#215) taşı için bot rastgele bir harf seçer.
+    const pick = () => TURKISH_ALPHABET[Math.floor(bot() * TURKISH_ALPHABET.length)]!;
+    const withLetter = (slot: number, p: Position) => (isJokerPiece(state.tray[slot]!) ? { slot, ...p, letter: pick() } : { slot, ...p });
+    let options = state.tray.flatMap((_, slot) => legalPlacements(state, slot).map((p) => withLetter(slot, p)));
     // Döndürme (#215): mevcut yönde hiçbir parça sığmıyorsa oyun bitmemiştir; sığan yön bulunana kadar döndür.
     for (let slot = 0; options.length === 0 && slot < state.tray.length; slot++) {
       for (let turn = 0; options.length === 0 && turn < 3; turn++) {
@@ -66,7 +71,7 @@ function playOne(seed: number, stats: Stats): void {
         expect(turned.state.moveCount).toBe(state.moveCount);
         state = turned.state;
         moves.push({ rotate: slot });
-        options = legalPlacements(state, slot).map((p) => ({ slot, ...p }));
+        options = legalPlacements(state, slot).map((p) => withLetter(slot, p));
       }
     }
     expect(options.length).toBeGreaterThan(0);

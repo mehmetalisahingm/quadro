@@ -4,7 +4,7 @@ export { DEFAULT_CONFIG, resolveConfig } from "./config";
 export type { Direction, EngineConfig } from "./config";
 export { applyMove, canPlace, createGame, ENGINE_VERSION, hasAnyLegalPlacement, legalPlacements, rescue, rotate, shuffle } from "./game";
 export type { CreateGameOptions, GameState, Move, MoveOutcome, MoveResult, RescueOutcome, RotateOutcome, ShuffleOutcome } from "./game";
-export { makePiece, naivePieceSource, rotatePiece, SHAPE_IDS, SHAPES, TURKISH_LETTER_WEIGHTS } from "./pieces";
+export { isJokerPiece, JOKER, makePiece, naivePieceSource, rotatePiece, SHAPE_IDS, SHAPES, TURKISH_LETTER_WEIGHTS } from "./pieces";
 export type { Piece, PieceCell, PieceSource, PieceSourceContext, ShapeId } from "./pieces";
 export { createRandom, randomStep, seedFromString } from "./random";
 export type { Random } from "./random";

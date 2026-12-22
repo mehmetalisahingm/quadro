@@ -80,7 +80,8 @@ export function parseState(raw: string): GameState | null {
   if (!Array.isArray(board) || board.length !== size) return null;
   for (const row of board) {
     if (!Array.isArray(row) || row.length !== size) return null;
-    if (!row.every((cell) => cell === null || (typeof cell === "string" && [...cell].length === 1))) return null;
+    // Tahtaya joker işareti ("*") yazılmaz: joker konurken seçilen harf yazılır.
+    if (!row.every((cell) => cell === null || (typeof cell === "string" && [...cell].length === 1 && cell !== "*"))) return null;
   }
 
   const tray = s.tray;

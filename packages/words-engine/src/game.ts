@@ -1,6 +1,7 @@
 import type { Board, Cell, Position } from "./board";
 import { resolveConfig, type EngineConfig } from "./config";
-import { naivePieceSource, rotatePiece, type Piece, type PieceSource } from "./pieces";
+import { TURKISH_ALPHABET } from "./dictionary";
+import { isJokerPiece, JOKER, makePiece, naivePieceSource, rotatePiece, type Piece, type PieceSource } from "./pieces";
 import { randomStep } from "./random";
 import { clearedCells, findWords, scoreWords, type Dictionary, type FoundWord } from "./words";
 
@@ -32,7 +33,13 @@ export type GameState = {
   readonly shuffles?: number;
 };
 
-export type Move = { readonly slot: number; readonly row: number; readonly col: number };
+export type Move = {
+  readonly slot: number;
+  readonly row: number;
+  readonly col: number;
+  /** Joker taşı konurken oyuncunun seçtiği harf (#215). Joker olmayan parçada verilmez. */
+  readonly letter?: string;
+};
 
 export type MoveResult = {
   readonly placed: readonly Position[];
@@ -44,7 +51,7 @@ export type MoveResult = {
 
 export type MoveOutcome =
   | { readonly ok: true; readonly state: GameState; readonly result: MoveResult }
-  | { readonly ok: false; readonly reason: "game-over" | "bad-slot" | "out-of-bounds" | "occupied" };
+  | { readonly ok: false; readonly reason: "game-over" | "bad-slot" | "out-of-bounds" | "occupied" | "joker-letter" | "bad-letter" };
 
 export type CreateGameOptions = {
   readonly seed: number;
@@ -56,11 +63,26 @@ function emptyBoard(size: number): Cell[][] {
   return Array.from({ length: size }, () => Array.from({ length: size }, (): Cell => null));
 }
 
-type DrawInput = { rng: number; nextPieceId: number; moveCount: number; board: readonly (readonly Cell[])[]; tray: readonly Piece[]; minWordLength: number; goldRate?: number | undefined };
+type DrawInput = {
+  rng: number;
+  nextPieceId: number;
+  moveCount: number;
+  board: readonly (readonly Cell[])[];
+  tray: readonly Piece[];
+  minWordLength: number;
+  goldRate?: number | undefined;
+  jokerRate?: number | undefined;
+};
 
 function drawPiece(state: DrawInput, source: PieceSource) {
   const drawn = source(state.rng, { id: state.nextPieceId, moveCount: state.moveCount, board: state.board, tray: state.tray, minWordLength: state.minWordLength });
   let { piece, rng } = drawn;
+  // Joker: üreticiden bağımsız, oyunun üretecinden. Ayar yoksa üreteç ilerlemez. Joker altın olmaz.
+  if (state.jokerRate) {
+    const roll = randomStep(rng);
+    rng = roll.state;
+    if (roll.value < state.jokerRate) return { piece: makePiece(piece.id, "single", [JOKER]), rng, nextPieceId: state.nextPieceId + 1 };
+  }
   // Altın harf: üreticiden bağımsız, oyunun üretecinden (belirlenimci). Ayar yoksa üreteç ilerlemez.
   if (state.goldRate) {
     const roll = randomStep(rng);
@@ -84,7 +106,7 @@ export function createGame({ seed, config: overrides, source = naivePieceSource 
   const tray: Piece[] = [];
   const board = emptyBoard(config.boardSize);
   for (let slot = 0; slot < config.trayCapacity; slot++) {
-    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0, board, tray, minWordLength: config.minWordLength, goldRate: config.goldRate }, source);
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: 0, board, tray, minWordLength: config.minWordLength, goldRate: config.goldRate, jokerRate: config.jokerRate }, source);
     tray.push(drawn.piece);
     rng = drawn.rng;
     nextPieceId = drawn.nextPieceId;
@@ -179,11 +201,15 @@ export function applyMove(
   const placed = cellsOf(piece, move.row, move.col);
   if (placed.some((p) => p.row < 0 || p.col < 0 || p.row >= size || p.col >= size)) return { ok: false, reason: "out-of-bounds" };
   if (placed.some((p) => state.board[p.row]?.[p.col] !== null)) return { ok: false, reason: "occupied" };
+  // Joker: harfi oyuncu seçer; seçilmeden hamle olmaz. Joker olmayan parçaya harf verilemez.
+  const joker = isJokerPiece(piece);
+  if (joker && !(typeof move.letter === "string" && [...move.letter].length === 1 && TURKISH_ALPHABET.includes(move.letter))) return { ok: false, reason: "joker-letter" };
+  if (!joker && move.letter !== undefined) return { ok: false, reason: "bad-letter" };
 
   const board = state.board.map((row) => [...row]);
   piece.cells.forEach((cell, index) => {
     const p = placed[index]!;
-    board[p.row]![p.col] = cell.letter;
+    board[p.row]![p.col] = cell.letter === JOKER ? move.letter! : cell.letter;
   });
 
   // Altın harfler: konulan parçanınkiler tahtaya eklenir; altın harf içeren kelimenin puanı katlanır.
@@ -205,7 +231,7 @@ export function applyMove(
 
   const others = state.tray.filter((_, slot) => slot !== move.slot);
   const drawn = drawPiece(
-    { rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1, board, tray: others, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate },
+    { rng: state.rng, nextPieceId: state.nextPieceId, moveCount: state.moveCount + 1, board, tray: others, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate, jokerRate: state.config.jokerRate },
     source,
   );
   const tray = state.tray.map((p, slot) => (slot === move.slot ? drawn.piece : p));
@@ -261,7 +287,7 @@ export function shuffle(state: GameState, source: PieceSource = naivePieceSource
   let nextPieceId = state.nextPieceId;
   const tray: Piece[] = [];
   for (let slot = 0; slot < state.tray.length; slot++) {
-    const drawn = drawPiece({ rng, nextPieceId, moveCount: state.moveCount, board: state.board, tray, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate }, source);
+    const drawn = drawPiece({ rng, nextPieceId, moveCount: state.moveCount, board: state.board, tray, minWordLength: state.config.minWordLength, goldRate: state.config.goldRate, jokerRate: state.config.jokerRate }, source);
     tray.push(drawn.piece);
     rng = drawn.rng;
     nextPieceId = drawn.nextPieceId;
