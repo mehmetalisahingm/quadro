@@ -53,6 +53,8 @@ export const en: Messages = {
   noticeBackup: "Your last save could not be read; continuing from the previous move.",
   noticeCorrupt: "Your saved game could not be read; a new game has started.",
   noticeErased: "Saved data deleted.",
+  gold: "gold",
+  goldWord: "★ Gold letter: score ×2",
   rotate: "Rotate ↻",
   rotateHint: "Turns the selected piece clockwise. Free, not a move.",
   shuffle: "Shuffle ({count})",

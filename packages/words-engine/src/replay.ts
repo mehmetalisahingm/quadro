@@ -94,7 +94,7 @@ export function parseState(raw: string): GameState | null {
     const cellsOk = p.cells.every((cell: unknown, index: number) => {
       const c = cell as Record<string, unknown> | null;
       const offset = offsets[index];
-      return !!c && !!offset && c.dr === offset[0] && c.dc === offset[1] && typeof c.letter === "string" && [...c.letter].length === 1;
+      return !!c && !!offset && c.dr === offset[0] && c.dc === offset[1] && typeof c.letter === "string" && [...c.letter].length === 1 && (c.gold === undefined || c.gold === true);
     });
     if (!cellsOk) return null;
   }
@@ -103,6 +103,15 @@ export function parseState(raw: string): GameState | null {
     if (!isInt(s[field]) || (s[field] as number) < 0) return null;
   }
   if (typeof s.over !== "boolean" || typeof s.rescueUsed !== "boolean" || typeof s.assisted !== "boolean") return null;
+  if (s.gold !== undefined) {
+    if (!Array.isArray(s.gold)) return null;
+    for (const k of s.gold) {
+      const m = typeof k === "string" ? /^(\d+):(\d+)$/.exec(k) : null;
+      if (!m) return null;
+      const [r, c] = [Number(m[1]), Number(m[2])];
+      if (r >= size || c >= size || (board as unknown[][])[r]?.[c] === null) return null;
+    }
+  }
   if (s.shuffles !== undefined && (!isInt(s.shuffles) || (s.shuffles as number) < 0 || (s.shuffles as number) > (config.maxShuffles ?? 0))) return null;
   // Kurtarma kullanılmadan destekli skor olamaz.
   if (s.assisted && !s.rescueUsed) return null;

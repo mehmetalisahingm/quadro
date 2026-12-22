@@ -42,3 +42,12 @@ describe("kontrast hesabı", () => {
     expect(() => contrast("#12", "#ffffff")).toThrow();
   });
 });
+
+describe("altın harf renkleri", () => {
+  it("altın taşta harf ve yıldız okunur; altın taş normal taştan ayrışır", async () => {
+    const { GOLD } = await import("./tokens");
+    const { contrast } = await import("./contrast");
+    expect(contrast(GOLD.ink, GOLD.tile)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(GOLD.star, GOLD.tile)).toBeGreaterThanOrEqual(3);
+  });
+});

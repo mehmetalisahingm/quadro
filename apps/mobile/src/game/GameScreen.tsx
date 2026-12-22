@@ -27,7 +27,7 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { radius, space, TOUCH_MIN } from "../design/tokens";
+import { GOLD, radius, space, TOUCH_MIN } from "../design/tokens";
 import { createTranslator, LOCALE_PREFERENCES, resolveLocale, type LocalePreference, type MessageKey, type Translate } from "../i18n";
 import { deviceLanguage } from "../i18n/device";
 import { shareMessage } from "../i18n/share";
@@ -70,6 +70,7 @@ export function GameScreen() {
     useWordsGame();
   const canRotate = state.config.allowRotation === true;
   const shuffles = state.shuffles ?? 0;
+  const goldKeys = new Set(state.gold ?? []);
   const colors = palette(scheme, progress.theme);
   const size = state.config.boardSize;
   const { cell, slot: slotSize, trayCell, trayGap } = useLayout(size);
@@ -286,7 +287,7 @@ export function GameScreen() {
         <Text style={[styles.words, { color: colors.accent }]} accessibilityLiveRegion="polite">
           {(notice ? t(notice) : null) ??
             (shortWord ? t("noticeShortWord", { word: shortWord, min: state.config.minWordLength }) : null) ??
-            (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") : " ")}
+            (lastWords.length > 0 ? lastWords.map((w) => w.word).join(" · ") + (lastWords.some((w) => w.gold) ? ` · ${t("goldWord")}` : "") : " ")}
         </Text>
       )}
 
@@ -297,27 +298,29 @@ export function GameScreen() {
               const key = `${r}:${c}`;
               const ghost = ghostKeys.has(key);
               const placeable = selected !== null && canPlaceAt(selected, r, c);
+              const gold = goldKeys.has(key) && letter !== null;
               return (
                 <Pressable
                   key={c}
                   onPress={() => (selected !== null ? (place(selected, r, c) ? undefined : buzz("fail")) : undefined)}
-                  accessibilityLabel={`${t("cellLabel", { row: r + 1, col: c + 1, content: letter ?? t("cellEmpty") })}${placeable ? t("cellPlaceable") : ""}`}
+                  accessibilityLabel={`${t("cellLabel", { row: r + 1, col: c + 1, content: letter ? (gold ? `${letter} (${t("gold")})` : letter) : t("cellEmpty") })}${placeable ? t("cellPlaceable") : ""}`}
                   style={[
                     styles.cell,
                     {
                       width: cell,
                       height: cell,
                       borderRadius: Math.max(4, cell * 0.2),
-                      backgroundColor: letter ? colors.tile : ghost ? colors.ghost : colors.surface,
-                      borderColor: placeable || ghost ? colors.accent : letter ? colors.tileEdge : colors.cellLine,
+                      backgroundColor: gold ? GOLD.tile : letter ? colors.tile : ghost ? colors.ghost : colors.surface,
+                      borderColor: placeable || ghost ? colors.accent : gold ? GOLD.edge : letter ? colors.tileEdge : colors.cellLine,
                       borderWidth: placeable || ghost ? 2 : 1,
                       borderStyle: ghost && !placeable ? "dashed" : "solid",
                     },
                   ]}
                 >
-                  <Text style={[styles.cellLetter, { fontSize: cell * 0.5, color: letter ? colors.tileInk : colors.ink }]}>
+                  <Text style={[styles.cellLetter, { fontSize: cell * 0.5, color: gold ? GOLD.ink : letter ? colors.tileInk : colors.ink }]}>
                     {letter ?? (ghost ? ghostLetters.get(key) : "")}
                   </Text>
+                  {gold ? <Text style={[styles.goldStar, { fontSize: Math.max(8, cell * 0.22), color: GOLD.star }]}>★</Text> : null}
                   {flashKeys.has(key) ? (
                     <Animated.View exiting={ZoomOut.duration(240)} style={[StyleSheet.absoluteFill, styles.flash, { backgroundColor: colors.clear, borderRadius: Math.max(4, cell * 0.2) }]}>
                       <Text style={[styles.cellLetter, { fontSize: cell * 0.5, color: colors.tileInk }]}>{flashKeys.get(key)}</Text>
@@ -743,6 +746,7 @@ const styles = StyleSheet.create({
   cellLetter: { fontWeight: "700" },
   flash: { alignItems: "center", justifyContent: "center" },
   shuffle: { alignSelf: "center" },
+  goldStar: { position: "absolute", top: 1, right: 3 },
   trayActions: { flexDirection: "row", gap: 10, justifyContent: "center" },
   tray: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: TRAY_GAP, marginTop: 8 },
   slot: { alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: 16 },

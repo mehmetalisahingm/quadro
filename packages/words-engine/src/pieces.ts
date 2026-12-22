@@ -6,7 +6,13 @@ import { randomStep } from "./random";
  * `dr`/`dc` parçanın sol üst köşesine göre satır/sütun farkıdır; hücreler okuma
  * sırasındadır (önce satır, sonra sütun). Harfler tek Unicode kod noktasıdır (İ, Ş, Ğ…).
  */
-export type PieceCell = { readonly dr: number; readonly dc: number; readonly letter: string };
+export type PieceCell = {
+  readonly dr: number;
+  readonly dc: number;
+  readonly letter: string;
+  /** Altın harf (#215): bu harfi içeren kelime silinince puanı katlanır. */
+  readonly gold?: true;
+};
 export type Piece = { readonly id: number; readonly shape: ShapeId; readonly cells: readonly PieceCell[] };
 
 type Offset = readonly [number, number];
@@ -133,7 +139,7 @@ export function createWeightedSource(
 export function rotatePiece(piece: Piece): Piece {
   const height = Math.max(...piece.cells.map((c) => c.dr)) + 1;
   const turned = piece.cells
-    .map((c) => ({ dr: c.dc, dc: height - 1 - c.dr, letter: c.letter }))
+    .map((c) => ({ dr: c.dc, dc: height - 1 - c.dr, letter: c.letter, ...(c.gold ? { gold: true as const } : {}) }))
     .sort((a, b) => a.dr - b.dr || a.dc - b.dc);
   const key = turned.map((c) => `${c.dr},${c.dc}`).join(";");
   const shape = SHAPE_IDS.find((id) => (SHAPES[id] as readonly (readonly [number, number])[]).map(([r, c]) => `${r},${c}`).join(";") === key);
