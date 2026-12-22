@@ -71,6 +71,16 @@ export const tr = {
   claim: "+{xp} XP al",
   claimed: "Alındı",
   noticeShortWord: "{word} sayılmaz: kelime en az {min} harf olmalı.",
+  modes: "Oyun modu",
+  modeEndless: "Sonsuz",
+  modeDaily: "Günlük",
+  modeWeekly: "Haftalık",
+  modeDone: "{mode}, bugün tamamlandı",
+  modeHintDaily: "Günün tahtası: herkes aynı parçalarla başlar. Bitirince +100 XP ve seri.",
+  modeHintWeekly: "Haftanın tahtası: hafta boyunca herkes aynı parçalarla başlar.",
+  progressStreak: "Seri {count} gün · en iyi {best}",
+  noticeDailyDone: "Günün tahtası tamamlandı: +100 XP, seri sürüyor.",
+  overDailyDone: "Bugünün ödülü alındı. Yeniden oynayabilirsin; ödül günde bir kez.",
 } as const;
 
 export type MessageKey = keyof typeof tr;
