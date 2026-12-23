@@ -256,7 +256,7 @@ export function GameScreen() {
       <View style={styles.header}>
         <View>
           <Text style={[styles.brand, { color: colors.ink }]}>{t("brand")}</Text>
-          <Text style={[styles.small, { color: colors.muted }]}>{t("bestLabel", { best })}</Text>
+          <Text style={[styles.small, { color: colors.muted }]}>{t(mode === "endless" ? "bestLabel" : "bestEndlessLabel", { best })}</Text>
         </View>
         <View style={styles.scoreBox} accessibilityLabel={t("scoreLabel", { score: state.score })}>
           <Text style={[styles.score, { color: colors.ink }]}>{state.score}</Text>
@@ -528,8 +528,9 @@ export function GameScreen() {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityViewIsModal>
           <Text style={[styles.overTitle, { color: colors.ink }]}>{t("overTitle")}</Text>
           <Text style={[styles.cardText, { color: colors.muted }]}>
-            {t("overBody", { score: state.score, words: state.wordCount, best })}
-            {records.bestAssisted > 0 ? t("overAssisted", { best: records.bestAssisted }) : ""}
+            {t("overBody", { score: state.score, words: state.wordCount })}
+            {mode === "endless" ? t("overBest", { best }) : ""}
+            {mode === "endless" && records.bestAssisted > 0 ? t("overAssisted", { best: records.bestAssisted }) : ""}
           </Text>
           {shuffles > 0 ? <Text style={[styles.cardText, { color: colors.accent }]}>{t("overShuffle")}</Text> : null}
           {mode === "daily" && progress.dailyDone ? <Text style={[styles.cardText, { color: colors.accent }]}>{t("overDailyDone")}</Text> : null}

@@ -26,6 +26,7 @@ import type { MessageKey } from "../i18n";
 import type { Period } from "../progress/missions";
 import { claimMission, completeDaily, EMPTY_PROGRESS, selectTheme, type Mode, type Progress } from "../progress/progress";
 import { afterMove, newModeGame, openModeGame, summarize } from "../progress/session";
+import { endlessBest, type EndlessGame } from "./best";
 import { GAME_DICTIONARY, GAME_SOURCE } from "./dictionary";
 import { shortWordHint } from "./hints";
 
@@ -56,6 +57,7 @@ type Boot = {
   metrics: MetricsRecorder;
   state: GameState;
   meta: GameMeta;
+  pausedEndless: EndlessGame | null;
   records: Records;
   settings: Settings;
   progress: Progress;
@@ -67,12 +69,14 @@ function boot(): Boot {
   const persistence = createPersistence(deviceStore);
   const settings = persistence.loadSettings();
   const game = openGame(persistence, settings.mode, Date.now());
+  const endless = settings.mode === "endless" ? null : persistence.loadGame("endless");
   return {
     persistence,
     mode: settings.mode,
     metrics: createMetricsRecorder(deviceStore),
     state: game.state,
     meta: game.meta,
+    pausedEndless: endless?.state && endless.meta ? { score: endless.state.score, assisted: endless.meta.assisted } : null,
     records: persistence.loadRecords(),
     settings,
     progress: persistence.loadProgress(),
@@ -90,6 +94,8 @@ export function useWordsGame() {
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [state, setState] = useState<GameState>(initial.state);
   const [meta, setMeta] = useState<GameMeta>(initial.meta);
+  /** Başka moddayken bekleyen Sonsuz oyun: gösterilen rekor onun puanını da sayar. */
+  const [pausedEndless, setPausedEndless] = useState<EndlessGame | null>(initial.pausedEndless);
   const [records, setRecords] = useState<Records>(initial.records);
   const [settings, setSettings] = useState<Settings>(initial.settings);
   const [progress, setProgress] = useState<Progress>(initial.progress);
@@ -252,6 +258,7 @@ export function useWordsGame() {
     (next: Mode) => {
       if (next === mode) return;
       persistence.saveGame(state, meta, mode);
+      if (mode === "endless") setPausedEndless({ score: state.score, assisted: meta.assisted });
       const openTime = Date.now();
       const game = openGame(persistence, next, openTime);
       setMode(next);
@@ -299,7 +306,7 @@ export function useWordsGame() {
 
   const summary = useMemo(() => summarize(progress, now), [progress, now]);
 
-  const best = meta.assisted || mode !== "endless" ? records.best : Math.max(records.best, state.score);
+  const best = endlessBest(records.best, mode === "endless" ? { score: state.score, assisted: meta.assisted } : pausedEndless);
 
   return {
     mode,
