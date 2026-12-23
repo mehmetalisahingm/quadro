@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         </ul>
         <p>E-posta adresin, adın, seçtiğin kelimeler ve bulmaca cevapları ölçüme hiçbir zaman eklenmez. Ölçüm hizmetinde IP adresi saklanmayacak şekilde yapılandırılmıştır.</p>
         <p>Kullandığımız hizmetler: ürün analitiği için PostHog (Avrupa Birliği, Frankfurt sunucuları) ve Quadro&apos;nun kendi ölçüm veritabanı (Supabase). Bu hizmetlerin sunucuları Türkiye dışında olduğu için verilerin yurt dışına aktarılır; aktarım açık rızana dayanır.</p>
-        <p>Saklama süresi: ölçüm kayıtları en fazla 12 ay saklanır, sonra silinir veya anonim hale getirilir.</p>
+        <p>Saklama süresi: ölçüm kayıtlarını en fazla 12 ay saklamayı hedefliyoruz. Otomatik silme henüz kurulmadı; kayıtlarının silinmesini istersen <Link href="/iletisim">iletişim sayfasındaki</Link> kanaldan bize yazabilirsin.</p>
       </section>
 
       <section className={styles.panel}>
