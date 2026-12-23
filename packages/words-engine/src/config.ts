@@ -22,6 +22,24 @@ export type EngineConfig = {
    * kural kapalı sayılır: süren oyunlar eski kuralla biter.
    */
   readonly requireBoardLetter?: boolean;
+  /**
+   * Karıştırma gücü (#215): bu uzunlukta ya da daha uzun her kelime bir karıştırma hakkı kazandırır.
+   * Hak tepsideki bütün parçaları yeniler; hamle sayılmaz, puan vermez, skoru destekli yapmaz (oyunla
+   * kazanılır, satın alınmaz). Eski kayıtlarda alan yoktur: güç kapalı.
+   */
+  readonly shuffleWordLength?: number;
+  /** Aynı anda biriktirilebilecek en çok karıştırma hakkı. */
+  readonly maxShuffles?: number;
+  /** Parça döndürme (#215): ücretsiz, hamle sayılmaz. Eski kayıtlarda alan yok: kapalı. */
+  readonly allowRotation?: boolean;
+  /**
+   * Altın harf (#215): çekilen parçanın bu olasılıkla bir harfi altın olur; altın harfi içeren kelimenin
+   * puanı goldMultiplier ile çarpılır. Eski kayıtlarda alan yok: kapalı.
+   */
+  readonly goldRate?: number;
+  readonly goldMultiplier?: number;
+  /** Joker taşı olasılığı (#215): çekilen parça bu olasılıkla tek hücrelik joker olur. Eski kayıtlarda kapalı. */
+  readonly jokerRate?: number;
   /** Kelime puanı = lengthFactor × uzunluk². */
   readonly lengthFactor: number;
   /** Çoklu kelime çarpanının adımı (V3). */
@@ -34,6 +52,12 @@ export const DEFAULT_CONFIG: EngineConfig = {
   minWordLength: 3,
   directions: ["horizontal", "vertical"],
   requireBoardLetter: true,
+  shuffleWordLength: 6,
+  maxShuffles: 3,
+  allowRotation: true,
+  goldRate: 0.1,
+  goldMultiplier: 2,
+  jokerRate: 0.02,
   lengthFactor: 10,
   comboStep: 0.5,
 };

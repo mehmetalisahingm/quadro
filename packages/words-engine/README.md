@@ -96,8 +96,9 @@ npm test
 
 - `POLICIES` (`random`, `greedy`, `builder`), `evaluateMove`, `legalMoves`: üretici dengesini
   ölçmek için botlar; oyunda kullanılmaz.
-- `playGame({ seed, policy, dictionary, source })` ve `summarize(records, earlyMoves)`: oyun
-  sonu dağılımı, ilk N hamlede bitiş oranı, skor ve kelime istatistikleri.
+- `playGame({ seed, policy, dictionary, source, abilities? })` ve `summarize(records, earlyMoves)`: oyun
+  sonu dağılımı, ilk N hamlede bitiş oranı, skor ve kelime istatistikleri. `abilities: true` ile bot
+  #215 güçlerini sıkışınca kullanır (`rotateUntilPlayable`, oyun sonunda karıştırma).
 - `createWeightedSource(letterWeights, shapeWeights?)`: harfleri verilen ağırlıklarla (ör. sözlüğün
   harf sıklığı) seçen belirlenimci parça kaynağı.
 - Çok çekirdekli komut satırı aracı: `packages/words-dictionary` → `npm run simulate`.

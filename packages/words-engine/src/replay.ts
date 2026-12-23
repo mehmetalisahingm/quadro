@@ -1,5 +1,5 @@
 import type { EngineConfig } from "./config";
-import { applyMove, createGame, ENGINE_VERSION, rescue, type GameState, type Move } from "./game";
+import { applyMove, createGame, ENGINE_VERSION, rescue, rotate, shuffle, type GameState, type Move } from "./game";
 import { naivePieceSource, SHAPES, type PieceSource, type ShapeId } from "./pieces";
 import type { Dictionary } from "./words";
 
@@ -15,17 +15,29 @@ export type ReplayLog = {
   readonly moves: readonly ReplayAction[];
 };
 
-/** Replay adımı: bir hamle ya da kurtarma (#215). */
-export type ReplayAction = Move | { readonly rescue: true };
+/** Replay adımı: bir hamle, kurtarma, karıştırma ya da döndürme (#215). */
+export type ReplayAction = Move | { readonly rescue: true } | { readonly shuffle: true } | { readonly rotate: number };
 
 export type ReplayOutcome =
   | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move" | "illegal-rescue"; readonly moveIndex?: number };
+  | { readonly ok: false; readonly reason: "version-mismatch" | "illegal-move" | "illegal-rescue" | "illegal-shuffle" | "illegal-rotate"; readonly moveIndex?: number };
 
 export function replay(log: ReplayLog, dictionary: Dictionary, source: PieceSource = naivePieceSource): ReplayOutcome {
   if (log.version !== ENGINE_VERSION) return { ok: false, reason: "version-mismatch" };
   let state = createGame({ seed: log.seed, config: log.config, source });
   for (const [index, action] of log.moves.entries()) {
+    if ("rotate" in action) {
+      const turned = rotate(state, action.rotate);
+      if (!turned.ok) return { ok: false, reason: "illegal-rotate", moveIndex: index };
+      state = turned.state;
+      continue;
+    }
+    if ("shuffle" in action) {
+      const shuffled = shuffle(state, source);
+      if (!shuffled.ok) return { ok: false, reason: "illegal-shuffle", moveIndex: index };
+      state = shuffled.state;
+      continue;
+    }
     if ("rescue" in action) {
       const rescued = rescue(state);
       if (!rescued.ok) return { ok: false, reason: "illegal-rescue", moveIndex: index };
@@ -68,7 +80,8 @@ export function parseState(raw: string): GameState | null {
   if (!Array.isArray(board) || board.length !== size) return null;
   for (const row of board) {
     if (!Array.isArray(row) || row.length !== size) return null;
-    if (!row.every((cell) => cell === null || (typeof cell === "string" && [...cell].length === 1))) return null;
+    // Tahtaya joker işareti ("*") yazılmaz: joker konurken seçilen harf yazılır.
+    if (!row.every((cell) => cell === null || (typeof cell === "string" && [...cell].length === 1 && cell !== "*"))) return null;
   }
 
   const tray = s.tray;
@@ -82,7 +95,7 @@ export function parseState(raw: string): GameState | null {
     const cellsOk = p.cells.every((cell: unknown, index: number) => {
       const c = cell as Record<string, unknown> | null;
       const offset = offsets[index];
-      return !!c && !!offset && c.dr === offset[0] && c.dc === offset[1] && typeof c.letter === "string" && [...c.letter].length === 1;
+      return !!c && !!offset && c.dr === offset[0] && c.dc === offset[1] && typeof c.letter === "string" && [...c.letter].length === 1 && (c.gold === undefined || c.gold === true);
     });
     if (!cellsOk) return null;
   }
@@ -91,6 +104,16 @@ export function parseState(raw: string): GameState | null {
     if (!isInt(s[field]) || (s[field] as number) < 0) return null;
   }
   if (typeof s.over !== "boolean" || typeof s.rescueUsed !== "boolean" || typeof s.assisted !== "boolean") return null;
+  if (s.gold !== undefined) {
+    if (!Array.isArray(s.gold)) return null;
+    for (const k of s.gold) {
+      const m = typeof k === "string" ? /^(\d+):(\d+)$/.exec(k) : null;
+      if (!m) return null;
+      const [r, c] = [Number(m[1]), Number(m[2])];
+      if (r >= size || c >= size || (board as unknown[][])[r]?.[c] === null) return null;
+    }
+  }
+  if (s.shuffles !== undefined && (!isInt(s.shuffles) || (s.shuffles as number) < 0 || (s.shuffles as number) > (config.maxShuffles ?? 0))) return null;
   // Kurtarma kullanılmadan destekli skor olamaz.
   if (s.assisted && !s.rescueUsed) return null;
   return value as GameState;

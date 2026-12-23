@@ -5,11 +5,13 @@ import { parseArgs } from "node:util";
 import { normalizeWord } from "@quadro/words-engine";
 
 import { compileDictionary, DEFAULT_POS } from "./compile";
+import { parseHunspell } from "./sources/hunspell";
 import { parsePlain } from "./sources/plain";
 import { parseZemberek } from "./sources/zemberek";
 
 /**
  * Kullanım:
+ *   tsx src/cli.ts --source hunspell --input local/tdd-hunspell-tr/tr_TR.dic --aff local/tdd-hunspell-tr/tr_TR.aff  *     --name "TDD hunspell-tr" --license "MPL-2.0" --url https://github.com/tdd-ai/hunspell-tr --out local/tdd.tr.json
  *   tsx src/cli.ts --source zemberek --input <master-dictionary.dict> --name Zemberek \
  *     --license "Apache-2.0" --revision <commit> --out local/zemberek.tr.json
  *
@@ -20,6 +22,8 @@ const { values } = parseArgs({
   options: {
     source: { type: "string" },
     input: { type: "string" },
+    aff: { type: "string" },
+    extra: { type: "string" },
     out: { type: "string" },
     name: { type: "string" },
     license: { type: "string" },
@@ -44,11 +48,20 @@ function required(name: keyof typeof values): string {
 
 const sourceKind = required("source");
 const text = readFileSync(resolve(required("input")), "utf8");
-const candidates = sourceKind === "zemberek" ? parseZemberek(text) : sourceKind === "plain" ? parsePlain(text) : null;
-if (!candidates) {
-  console.error(`Bilinmeyen kaynak: ${sourceKind} (zemberek | plain)`);
+const parsed =
+  sourceKind === "zemberek"
+    ? parseZemberek(text)
+    : sourceKind === "plain"
+      ? parsePlain(text)
+      : sourceKind === "hunspell"
+        ? parseHunspell(text, readFileSync(resolve(required("aff")), "utf8"), { maxLength: Number(values["max-length"]) })
+        : null;
+if (!parsed) {
+  console.error(`Bilinmeyen kaynak: ${sourceKind} (zemberek | plain | hunspell)`);
   process.exit(2);
 }
+// --extra: aynı sözlüğe eklenecek düz liste (ör. projenin kendi kelimeleri).
+const candidates = values.extra ? [...parsed, ...parsePlain(readFileSync(resolve(values.extra), "utf8"))] : parsed;
 
 const blocklist = new Set(
   parsePlain(readFileSync(resolve(values.blocklist ?? "data/blocklist.tr.txt"), "utf8"))

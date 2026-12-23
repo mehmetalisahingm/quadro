@@ -1,6 +1,8 @@
 import type { Cell, Position } from "../board";
 import type { PrefixDictionary } from "../dictionary";
+import { TURKISH_ALPHABET } from "../dictionary";
 import { canPlace, type GameState, type Move } from "../game";
+import { isJokerPiece, JOKER } from "../pieces";
 import type { Random } from "../random";
 import { clearedCells, findWords, scoreWords, type Dictionary } from "../words";
 
@@ -15,8 +17,12 @@ export type PolicyName = "random" | "greedy" | "builder";
 export function legalMoves(state: GameState): Move[] {
   const moves: Move[] = [];
   const size = state.config.boardSize;
-  state.tray.forEach((_, slot) => {
-    for (let row = 0; row < size; row++) for (let col = 0; col < size; col++) if (canPlace(state, slot, row, col)) moves.push({ slot, row, col });
+  state.tray.forEach((piece, slot) => {
+    // Joker (#215): bot her harfi ayrı hamle sayar.
+    const letters = isJokerPiece(piece) ? [...TURKISH_ALPHABET] : [undefined];
+    for (let row = 0; row < size; row++)
+      for (let col = 0; col < size; col++)
+        if (canPlace(state, slot, row, col)) for (const letter of letters) moves.push(letter ? { slot, row, col, letter } : { slot, row, col });
   });
   return moves;
 }
@@ -33,7 +39,7 @@ export function evaluateMove(state: GameState, move: Move, dictionary: Dictionar
   const placed: Position[] = piece.cells.map((c) => ({ row: move.row + c.dr, col: move.col + c.dc }));
   piece.cells.forEach((c, index) => {
     const p = placed[index]!;
-    board[p.row]![p.col] = c.letter;
+    board[p.row]![p.col] = c.letter === JOKER ? (move.letter ?? "A") : c.letter;
   });
   const words = findWords(board, placed, dictionary, state.config);
   const points = scoreWords(words, state.config);

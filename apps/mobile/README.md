@@ -7,7 +7,7 @@ Oyun ekranı (#207): 7×7 tahta, 3 parçalık tepsi, sürükle-bırak ve dokunar
 tasarım sistemi ve diğer ekranlar #214'te gelir.
 
 > **Sözlük:** Şimdilik projenin kendi test listesinden derlenmiş `assets/dictionary/test.tr.json`
-> (248 kelime) kullanılıyor. Lisanslı sözlük (#204) sahip ve hukuki onaydan sonra aynı derleyiciyle
+> (2.442 kelime) kullanılıyor. Lisanslı sözlük (#204) sahip ve hukuki onaydan sonra aynı derleyiciyle
 > üretilip bunun yerini alır. Derleyici: `packages/words-dictionary`.
 
 ## Kurulum
@@ -41,7 +41,8 @@ npm test
   - `…:game:v1:backup`: bir önceki iyi kayıt; ana kayıt bozulursa oradan devam edilir,
   - `quadro-words:game-meta:v1`: oyunun en uzun kelimesi ve kurtarma kullanıldı mı,
   - `quadro-words:records:v1`: desteksiz ve destekli rekor ayrı, oyun ve kelime sayısı,
-  - `quadro-words:settings:v1`: titreşim, öğretici ve dil tercihi,
+  - `quadro-words:settings:v1`: titreşim, öğretici, dil tercihi ve son mod,
+  - `…:game:v1:daily`, `…:game:v1:weekly` (+ yedek ve meta): günlük ve haftalık modun süren oyunu,
   - `quadro-words:progress:v1`: XP, sezon, görev sayaçları, alınan ödüller ve seri.
 - Motor sürümü değişirse eski oyun devam ettirilmez (rekorlar korunur).
 - Ayarlar → "Kayıtlı verileri sil" (onay adımlı) bu cihazdaki tüm Quadro Words verisini siler.
@@ -52,8 +53,14 @@ npm test
 
 `src/progress` saf mantıktır. `session.ts` oyunu ilerlemeye bağlar: her başarılı hamle sayılır, ilerleme
 `quadro-words:progress:v1` kaydına yazılır. Ayarlar panelinde seviye, sezon XP ve kalan gün, günlük ve
-haftalık görevler görünür; biten görevin XP ödülü oradan alınır. Seri yalnız günlük oyunla ilerler; günlük
-mod ekranı gelene kadar gösterilmez.
+haftalık görevler ve seri görünür; biten görevin XP ödülü oradan alınır.
+
+- Modlar: **Sonsuz** (rastgele tohum), **Günlük** (Türkiye gününün ortak tahtası), **Haftalık** (haftanın
+  ortak tahtası). Her modun süren oyunu ayrı kaydedilir; mod değişince bırakılan oyun kaybolmaz.
+- Günlük oyun bitince +100 XP ve seri günde bir kez işlenir; tahta yeniden oynanabilir. Dönemi geçmiş
+  kayıtlı oyun açılışta ya da mod değişiminde yeni dönemin tahtasıyla değişir (açık uygulamada gece
+  yarısı geçerse oyun kendi gününe yazılır).
+- Rekor sonsuz modun rekorudur; ortak tahtaların skor tablosu hesap ve sunucu kararından sonra gelir.
 
 - Gün Türkiye saatiyle (UTC+3) değişir; günlük ve haftalık tohum herkeste aynıdır ve motor sürümünü içerir.
 - Her ödülün dönemli kimliği vardır ve bir kez ödenir; saati geri almak ödülü yeniden açmaz. Saati
@@ -89,6 +96,8 @@ Expo Go yerine **development build** ile çalışır.
 
 - **Yerel derleme** (Android Studio ve SDK kurulu olmalı): `npm run android`. `android/` klasörü
   üretilen çıktıdır ve git'e girmez (Continuous Native Generation).
+- **Windows'ta yol sınırı:** Android SDK'daki CMake 3.22.1'in ninja'sı 260 karakterden uzun yolları açamaz.
+  Projeyi kısa bir klasöre (ör. `C:\qw`) koy ve uygulama modülünde CMake 3.31.6 kullan.
 - **EAS derlemesi:** `eas build --profile development --platform android`. Çıkan APK cihaza
   kurulur, ardından `npm start` ile geliştirme sunucusuna bağlanır.
 
@@ -102,9 +111,12 @@ Expo Go yerine **development build** ile çalışır.
 
 ## Android hedefi
 
-- `targetSdkVersion` ve `compileSdkVersion` 36 (Android 16). Google Play, 31 Ağustos 2026'dan
+- `targetSdkVersion` 36 (Android 16), `compileSdkVersion` 37: Expo SDK 58 kütüphaneleri 37'den düşük
+  sürümle derlenmiyor. Google Play, 31 Ağustos 2026'dan
   itibaren yeni uygulama ve güncellemelerde API 36 istiyor:
   [Google Play hedef API şartı](https://support.google.com/googleplay/android-developer/answer/11926878).
+- **İzinler:** Yayın sürümü yalnız internet ve titreşim izni ister. Expo şablonunun eklediği eski depolama izinleri
+  ve "diğer uygulamaların üzerinde göster" izni `app.json` içindeki `blockedPermissions` ile kaldırılır.
 - Uygulama kimliği önerisi `tr.com.playquadro.words`. Mağazaya kaydetmeden önce sahip onayı
   gerekir; Play Console'a bir kez kaydedilen kimlik değiştirilemez.
 
