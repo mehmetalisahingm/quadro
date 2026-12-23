@@ -7,7 +7,12 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#f6f3ee",
     "android": {
-      "package": "tr.com.playquadro.words"
+      "package": "tr.com.playquadro.words",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       [
