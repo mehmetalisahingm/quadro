@@ -7,7 +7,7 @@ Oyun ekranı (#207): 7×7 tahta, 3 parçalık tepsi, sürükle-bırak ve dokunar
 tasarım sistemi ve diğer ekranlar #214'te gelir.
 
 > **Sözlük:** Şimdilik projenin kendi test listesinden derlenmiş `assets/dictionary/test.tr.json`
-> (248 kelime) kullanılıyor. Lisanslı sözlük (#204) sahip ve hukuki onaydan sonra aynı derleyiciyle
+> (2.442 kelime) kullanılıyor. Lisanslı sözlük (#204) sahip ve hukuki onaydan sonra aynı derleyiciyle
 > üretilip bunun yerini alır. Derleyici: `packages/words-dictionary`.
 
 ## Kurulum
@@ -115,6 +115,8 @@ Expo Go yerine **development build** ile çalışır.
   sürümle derlenmiyor. Google Play, 31 Ağustos 2026'dan
   itibaren yeni uygulama ve güncellemelerde API 36 istiyor:
   [Google Play hedef API şartı](https://support.google.com/googleplay/android-developer/answer/11926878).
+- **İzinler:** Yayın sürümü yalnız internet ve titreşim izni ister. Expo şablonunun eklediği eski depolama izinleri
+  ve "diğer uygulamaların üzerinde göster" izni `app.json` içindeki `blockedPermissions` ile kaldırılır.
 - Uygulama kimliği önerisi `tr.com.playquadro.words`. Mağazaya kaydetmeden önce sahip onayı
   gerekir; Play Console'a bir kez kaydedilen kimlik değiştirilemez.
 
