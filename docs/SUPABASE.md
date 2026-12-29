@@ -98,7 +98,7 @@ where jobid = (select jobid from cron.job where jobname = 'quadro-purge-expired-
 order by start_time desc limit 5;
 ```
 
-İş production'da çalıştığı doğrulanmadan gizlilik politikasındaki "Otomatik silme henüz kurulmadı" cümlesi değiştirilmez. İşi durdurmak için: `select cron.unschedule('quadro-purge-expired-analytics');`
+Gizlilik politikası bu işin her gün çalıştığını söyler. İş durdurulursa metin de aynı anda güncellenmelidir. İşi durdurmak için: `select cron.unschedule('quadro-purge-expired-analytics');`
 
 ## Toplanmayan veriler
 
