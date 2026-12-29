@@ -68,6 +68,38 @@ Her browser event'inin `event.id` değeri DB'de `(visitor_id, client_event_id)` 
 
 Merkezi analytics erişilemezse oyun akışı hata vermez.
 
+## Saklama süresi — otomatik silme
+
+`supabase/migrations/20261229120000_analytics_retention.sql` ölçüm kayıtlarını en fazla 12 ay saklar.
+
+- `pg_cron` işi `quadro-purge-expired-analytics` her gün 00.20 UTC'de (03.20 Türkiye) `private.purge_expired_analytics()` çalıştırır.
+- 12 ayı dolmak üzere olan `analytics_events` satırları ile aynı süredir görülmeyen ve olayı kalmayan `visitors` satırları silinir. İş günlük olduğu için sınır bir gün erkendir.
+- `profiles` ve `game_results` satırları silinmez; silinen ziyaretçiye bağlı sonucun `visitor_id` alanı null olur.
+- Fonksiyon `anon`, `authenticated` ve `service_role` rollerine kapalıdır; Data API'den çağrılamaz.
+- Yönetim panelindeki "Oyuncu tarayıcıları" sayısı bu yüzden bütün zamanları değil, son 12 ayı gösterir.
+- Silinen kayıtlar Supabase yedeklerinde, projenin yedek süresi dolana kadar kalabilir.
+- PostHog bu işin kapsamında değildir; onun süresi kendi panelinden ayarlanır (`docs/ANALYTICS.md`).
+
+Uygulama: dosyayı Supabase SQL Editor'de çalıştır. Önce silinecek satır sayısına bak:
+
+```sql
+select count(*) from public.analytics_events
+where occurred_at < now() - interval '12 months' + interval '1 day';
+```
+
+Sonra işin kurulduğunu ve ertesi gün çalıştığını doğrula:
+
+```sql
+select jobname, schedule, active from cron.job
+where jobname = 'quadro-purge-expired-analytics';
+
+select status, return_message, start_time from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'quadro-purge-expired-analytics')
+order by start_time desc limit 5;
+```
+
+İş production'da çalıştığı doğrulanmadan gizlilik politikasındaki "Otomatik silme henüz kurulmadı" cümlesi değiştirilmez. İşi durdurmak için: `select cron.unschedule('quadro-purge-expired-analytics');`
+
 ## Toplanmayan veriler
 
 Q43 temel analytics katmanı bilerek şunları toplamaz:
